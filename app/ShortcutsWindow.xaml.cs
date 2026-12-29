@@ -21,6 +21,7 @@ public partial class ShortcutsWindow : Window
         InitializeComponent();
         Resources.MergedDictionaries.Add(colors);
         On.IsChecked = settings.UseShortcuts;
+        ForMusic.IsChecked = settings.MusicShortcuts;
         MaxHeight = SystemParameters.WorkArea.Height;
         ShowKeys(Help);
         Deactivated += (_, _) => Choose(null);
@@ -33,6 +34,7 @@ public partial class ShortcutsWindow : Window
         Rows.Children.Clear();
         foreach (var (id, name, _) in Shortcuts.All)
         {
+            if (Shortcuts.ForMusic(id) && !_settings.MusicShortcuts) continue;
             var keys = _shortcuts.Keys(id);
             bool choosing = _choosing == id;
             var button = new Button { Style = (Style)FindResource(choosing ? "GoButton" : "WordButton"), Content = choosing ? "Press the keys" : keys.Shown, FontSize = 14, MinWidth = 150 };
@@ -92,6 +94,16 @@ public partial class ShortcutsWindow : Window
         _settings.UseShortcuts = On.IsChecked == true;
         _settings.Save();
         _shortcuts.Update();
+    }
+
+    void ForMusic_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_ready) return;
+        _settings.MusicShortcuts = ForMusic.IsChecked == true;
+        _settings.Save();
+        _shortcuts.Update();
+        Choose(null);
+        ShowKeys(Help);
     }
 
     void Reset_Click(object sender, RoutedEventArgs e)

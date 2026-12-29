@@ -11,7 +11,7 @@ Fernlight is free and open source, has no ads and doesn't track you. It is still
 - **Screen mirroring** with sound, up to 60 pictures per second. The window follows when you turn your phone.
 - **Music** with cover art, a mini player, your own choice of speaker, and working media keys.
 - **Recording** to MP4, and screenshots.
-- **Shortcuts in games:** change the song, record or take a screenshot without leaving your game.
+- **Shortcuts in games:** record or take a screenshot without leaving your game. Shortcuts for music can be switched on too.
 - **An extra window for OBS** that shows only the picture. Not tried with OBS itself yet.
 - **Privacy:** a new device needs the PIN shown on your PC, and you can forget devices at any time. Once a day, Fernlight asks GitHub whether there is a new version, which you can switch off.
 - **Six themes**, or your Windows theme with its accent color.

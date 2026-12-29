@@ -16,6 +16,16 @@
                     </StackPanel>
                 </DockPanel>
             </Border>
+        <Border Style="{StaticResource Row}">
+            <DockPanel>
+                <CheckBox x:Name="ForMusic" Style="{StaticResource Switch}" DockPanel.Dock="Right" Margin="24,0,0,0" Checked="ForMusic_Changed" Unchecked="ForMusic_Changed"
+                          AutomationProperties.Name="Shortcuts for music"/>
+                <StackPanel>
+                    <TextBlock Text="Shortcuts for music"/>
+                    <TextBlock Style="{StaticResource Small}" Text="For keyboards without media keys, and to change only your iPhone's volume."/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
             <StackPanel x:Name="Rows"/>
             <TextBlock x:Name="Hint" Style="{StaticResource Small}" MinHeight="38" Margin="0,10,0,6" AutomationProperties.LiveSetting="Polite"/>
             <Button Style="{StaticResource WordButton}" Content="Use the original keys" HorizontalAlignment="Left" Click="Reset_Click"/>

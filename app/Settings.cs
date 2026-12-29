@@ -43,6 +43,8 @@ sealed class Settings
     /// <summary>The new version that the user doesn't want to hear about again.</summary>
     public string SkippedVersion { get; set; } = "";
     public bool UseShortcuts { get; set; } = true;
+    /// <summary>Also the ones for music. Most keyboards have media keys for that.</summary>
+    public bool MusicShortcuts { get; set; }
     /// <summary>The shortcuts with other keys than the original ones; empty means none.</summary>
     public Dictionary<string, string> Shortcuts { get; set; } = [];
     /// <summary>What the phone calls this PC.</summary>

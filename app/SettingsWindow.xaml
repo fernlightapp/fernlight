@@ -64,7 +64,7 @@
                         AutomationProperties.Name="Change the shortcuts in games"/>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="Shortcuts in games"/>
-                    <TextBlock Style="{StaticResource Small}" Text="Control your music, record and take screenshots without leaving your game."/>
+                    <TextBlock Style="{StaticResource Small}" Text="Record, take screenshots or change the song without leaving your game."/>
                 </StackPanel>
             </DockPanel>
         </Border>

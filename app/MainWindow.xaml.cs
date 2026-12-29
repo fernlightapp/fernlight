@@ -684,8 +684,8 @@ public partial class MainWindow : Window
             case Shortcut.Record: Record(!_recording); return;
             case Shortcut.Screenshot: Screenshot_Click(null, null); return;
         }
-        if (InFront || _mini?.IsActive == true) return;
         bool loud = id is Shortcut.Louder or Shortcut.Quieter;
+        if (InFront || _mini != null && (_mini.IsActive || !loud)) return;  // the mini player shows the song already
         if (_mirroring) Tell($"Volume {_sound.Volume:0}%");
         else Over.ShowSong(loud ? _sound.Volume : null);
     }

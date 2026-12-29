@@ -76,6 +76,8 @@ sealed class Shortcuts
         (Shortcut.Screenshot, "Screenshot", "Ctrl+Alt+S"),
     ];
 
+    public static bool ForMusic(Shortcut id) => id is not (Shortcut.Record or Shortcut.Screenshot);
+
     const int TestId = 100;
     readonly Settings _settings;
     readonly HwndSource _window;  // never visible, only gets the messages
@@ -136,7 +138,7 @@ sealed class Shortcuts
             Shortcut.Louder or Shortcut.Quieter => _music || _mirroring,
             _ => _music && !_mirroring,
         };
-        return useful && _settings.UseShortcuts && !_paused ? Keys(id) : default;
+        return useful && _settings.UseShortcuts && (_settings.MusicShortcuts || !ForMusic(id)) && !_paused ? Keys(id) : default;
     }
 
     public void Update()
