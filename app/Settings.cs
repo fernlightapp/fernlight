@@ -39,6 +39,9 @@ sealed class Settings
     public double CleanLeft { get; set; } = 60;
     public double CleanTop { get; set; } = 60;
     public double CleanSize { get; set; } = 720;
+    public bool CheckUpdates { get; set; } = true;
+    /// <summary>The new version that the user doesn't want to hear about again.</summary>
+    public string SkippedVersion { get; set; } = "";
     public bool UseShortcuts { get; set; } = true;
     /// <summary>The shortcuts with other keys than the original ones; empty means none.</summary>
     public Dictionary<string, string> Shortcuts { get; set; } = [];
@@ -68,6 +71,7 @@ sealed class Settings
         s.Output ??= "";
         s.Theme ??= "";
         s.Folder ??= "";
+        s.SkippedVersion ??= "";
         s.Shortcuts ??= [];
         foreach (var (id, keys) in s.Shortcuts) if (keys == null) s.Shortcuts.Remove(id);
         s.CleanSize = Math.Clamp(s.CleanSize, 100, 8000);

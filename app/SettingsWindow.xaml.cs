@@ -31,7 +31,7 @@ public partial class SettingsWindow : Window
         PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) Close(); };
     }
 
-    public event Action? ThemeChanged, NameChanged, PictureChanged, CleanChanged, ShortcutsRequested, AboutRequested;
+    public event Action? ThemeChanged, NameChanged, PictureChanged, CleanChanged, UpdatesChanged, ShortcutsRequested, AboutRequested;
 
     /// <summary>What the phone sends right now, as text; empty when it isn't mirroring.</summary>
     internal string Stream
@@ -46,6 +46,7 @@ public partial class SettingsWindow : Window
         (_settings.Fps == 30 ? F30 : F60).IsChecked = true;
         NewDevices.IsChecked = _settings.AllowNew;
         Clean.IsChecked = _settings.Clean;
+        News.IsChecked = _settings.CheckUpdates;
         _refreshing = false;
     }
 
@@ -89,6 +90,14 @@ public partial class SettingsWindow : Window
         _settings.Clean = Clean.IsChecked == true;
         _settings.Save();
         CleanChanged?.Invoke();
+    }
+
+    void News_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_refreshing) return;
+        _settings.CheckUpdates = News.IsChecked == true;
+        _settings.Save();
+        UpdatesChanged?.Invoke();
     }
 
     void Shortcuts_Click(object sender, RoutedEventArgs e) => ShortcutsRequested?.Invoke();

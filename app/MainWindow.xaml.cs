@@ -52,6 +52,9 @@ public partial class MainWindow : Window
     bool _switching;         // making room for another device
     readonly DispatcherTimer _askTimeout = new() { Interval = TimeSpan.FromSeconds(30) };
     readonly DispatcherTimer _networkChanged = new() { Interval = TimeSpan.FromSeconds(3) };  // lets a new connection settle
+    readonly DispatcherTimer _updateTimer = new() { Interval = TimeSpan.FromSeconds(App.Testing ? 1 : 10) };
+    DateTime _updateAsked;
+    Version? _newer;         // than this one
     CheckWindow? _checkWindow;
     (string Name, int Width, int Height, int Fps, string Network) _announced;  // what the phone sees now, and where; empty while the engine isn't running
     Size? _sizeBefore;       // the window's own size, while it has the phone's shape
@@ -90,6 +93,7 @@ public partial class MainWindow : Window
         Music.SwitchRequested += () => ShowMini(true);
         Music.SettingsRequested += ShowSettings;
         _streamTimer.Tick += (_, _) => ShowStream();
+        _updateTimer.Tick += (_, _) => _ = CheckUpdatesAsync();
         _shortcuts = new Shortcuts(_settings);
         _shortcuts.Pressed += OnShortcut;
         Loaded += async (_, _) => await StartAsync();
@@ -134,6 +138,7 @@ public partial class MainWindow : Window
             UpdateView();
         }
         _ready = true;
+        _updateTimer.Start();
         if (!await StartEngineAsync() || _stopped) return;
 
         // Development only: --test-video, and --test-music <picture or -> <port of the pretend phone in tests/>.
@@ -556,6 +561,7 @@ public partial class MainWindow : Window
         string? note = error != null ? $"Couldn't save: {error}" : _finishing ? "Finishing your recording…" : tell;
         NotSaved.Visibility = note != null && Ask.Visibility != Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
         NotSaved.Text = note ?? "";
+        ShowNews();
         if (path == null && error == null) return;
         Tell(note ?? (path!.EndsWith(".png") ? "Screenshot saved" : "Recording saved"));
         if (error == null) _savedPath = path!;
@@ -593,6 +599,7 @@ public partial class MainWindow : Window
     {
         _askTimeout.Stop();
         Ask.Visibility = ask ? Visibility.Visible : Visibility.Collapsed;
+        ShowNews();
         if (!ask) return;
         _askTimeout.Start();
         if (_mini != null) ShowMini(false, activate: false);
@@ -720,6 +727,43 @@ public partial class MainWindow : Window
         _aboutWindow.Activate();
     }
 
+    // ---- new versions ----
+
+    /// <summary>Asks once a day, or again after an hour if there was no answer.</summary>
+    async Task CheckUpdatesAsync()
+    {
+        _updateTimer.Interval = TimeSpan.FromHours(1);
+        if (_stopped || !_settings.CheckUpdates || DateTime.UtcNow - _updateAsked < TimeSpan.FromHours(23.5)) return;
+        DateTime before = _updateAsked;
+        _updateAsked = DateTime.UtcNow;
+        var (answered, newer) = await Updates.AskAsync();
+        if (!answered) _updateAsked = before;
+        else _newer = newer;
+        if (!_stopped) ShowNews();
+    }
+
+    /// <summary>Tells about a new version, but only on the waiting screen, and never by opening the window.</summary>
+    void ShowNews()
+    {
+        bool show = _newer != null && _settings.CheckUpdates && _settings.SkippedVersion != _newer.ToString() && Info.Visibility == Visibility.Visible
+            && _prompt == Prompt.None && Pin.Visibility != Visibility.Visible && Ask.Visibility != Visibility.Visible && NotSaved.Visibility != Visibility.Visible;
+        News.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        if (show) NewsText.Text = $"Fernlight {_newer} is out";
+    }
+
+    void SkipVersion_Click(object sender, RoutedEventArgs e)
+    {
+        _settings.SkippedVersion = _newer?.ToString() ?? "";
+        _settings.Save();
+        ShowNews();
+    }
+
+    void GetVersion_Click(object sender, RoutedEventArgs e)
+    {
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Updates.Page) { UseShellExecute = true })?.Dispose(); }
+        catch (System.ComponentModel.Win32Exception) { NewsText.Text = $"Couldn't open {Updates.Page}"; }
+    }
+
     // ---- the window for OBS ----
 
     /// <summary>Opens, hides or closes the extra window, whichever is right now. It stays hidden while nothing is mirrored.</summary>
@@ -792,6 +836,7 @@ public partial class MainWindow : Window
             _settingsWindow.AboutRequested += ShowAbout;
             _settingsWindow.ShortcutsRequested += ShowShortcuts;
             _settingsWindow.CleanChanged += ShowClean;
+            _settingsWindow.UpdatesChanged += () => { ShowNews(); _ = CheckUpdatesAsync(); };
             _settingsWindow.PictureChanged += () => _ = UseSettingsAsync();
             // Not owned by this window: minimizing it would hide the settings too, for good.
             _settingsWindow.WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -866,6 +911,7 @@ public partial class MainWindow : Window
         if (_mini != null && !music) ShowMini(false, activate: _mirroring || _prompt != Prompt.None || _pinTimeout.IsEnabled);
         // Keep the display on while mirroring (continuous | display required).
         SetThreadExecutionState(_mirroring ? 0x80000002 : 0x80000000);
+        ShowNews();
         ShowClean();
         ShowSign();
         if (!_stopped) _shortcuts.Use(_music, _mirroring);

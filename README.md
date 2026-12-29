@@ -13,7 +13,7 @@ Fernlight is free and open source, has no ads and doesn't track you. It is still
 - **Recording** to MP4, and screenshots.
 - **Shortcuts in games:** change the song, record or take a screenshot without leaving your game.
 - **An extra window for OBS** that shows only the picture. Not tried with OBS itself yet.
-- **Privacy:** a new device needs the PIN shown on your PC, and you can forget devices at any time.
+- **Privacy:** a new device needs the PIN shown on your PC, and you can forget devices at any time. Once a day, Fernlight asks GitHub whether there is a new version, which you can switch off.
 - **Six themes**, or match Windows' light and dark.
 
 It doesn't need Apple's Bonjour.
