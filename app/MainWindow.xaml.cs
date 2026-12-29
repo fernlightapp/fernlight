@@ -18,7 +18,10 @@ public partial class MainWindow : Window
 {
     static readonly string DataFolder = Engine.DataFolder();
 
+    [StructLayout(LayoutKind.Sequential)] struct Dot { public int X, Y; }
     [DllImport("kernel32")] static extern uint SetThreadExecutionState(uint flags);
+    [DllImport("user32")] static extern nint WindowFromPoint(Dot point);
+    [DllImport("user32")] static extern nint GetAncestor(nint hwnd, uint which);
 
     readonly Engine _engine = new();
     readonly Player _player = new();
@@ -160,6 +163,14 @@ public partial class MainWindow : Window
                 OnEngine(JsonDocument.Parse("""{"event":"audio_started","music":true}""").RootElement, null);
                 OnEngine(JsonDocument.Parse("""{"event":"playback","playing":true}""").RootElement, null);
             }
+            if (args.Contains("--media-keys"))  // presses Next every 5 seconds
+            {
+                while (!_stopped)
+                {
+                    await Task.Delay(5000);
+                    if (!_stopped) _keys?.Press(3);
+                }
+            }
             if (args.Contains("--leave"))  // what a phone does when its user picks another speaker
             {
                 while (_prompt != Prompt.SwitchMusicBack) await Task.Delay(100);
@@ -196,7 +207,11 @@ public partial class MainWindow : Window
             await _starting;
             if (_stopped) return false;
             _tries = 0;
-            _keys ??= new MediaKeys(_player, new WindowInteropHelper(this).Handle, Dispatcher);
+            if (_keys == null)
+            {
+                _keys = new MediaKeys(_player, new WindowInteropHelper(this).Handle, Dispatcher);
+                _keys.Pressed += ShowSong;
+            }
             UpdateView();
             return true;
         }
@@ -685,11 +700,29 @@ public partial class MainWindow : Window
             case Shortcut.Screenshot: Screenshot_Click(null, null); return;
         }
         bool loud = id is Shortcut.Louder or Shortcut.Quieter;
-        if (InFront || _mini != null && (_mini.IsActive || !loud)) return;  // the mini player shows the song already
-        if (_mirroring) Tell($"Volume {_sound.Volume:0}%");
-        else Over.ShowSong(loud ? _sound.Volume : null);
+        if (!loud) ShowSong();
+        else if (InFront || _mini?.IsActive == true) return;
+        else if (_mirroring) Tell($"Volume {_sound.Volume:0}%");
+        else Over.ShowSong(_sound.Volume);
     }
 
+    /// <summary>Shows the song over the game, unless one of the players can be seen.</summary>
+    void ShowSong()
+    {
+        if (!_stopped && _music && !_mirroring && !PlayerInView) Over.ShowSong();
+    }
+
+    bool PlayerInView
+    {
+        get
+        {
+            if (_mini != null) return true;
+            if (!IsVisible || WindowState == WindowState.Minimized || Music.Visibility != Visibility.Visible) return false;
+            // Not when a game covers it.
+            var middle = PointToScreen(new Point(ActualWidth / 2, ActualHeight / 2));
+            return GetAncestor(WindowFromPoint(new Dot { X = (int)middle.X, Y = (int)middle.Y }), 2) == new WindowInteropHelper(this).Handle;
+        }
+    }
     Overlay Over => _over ??= new Overlay(_player, Resources);
 
     /// <summary>Says something over the game, or over Fernlight in fullscreen.</summary>

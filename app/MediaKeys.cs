@@ -29,6 +29,9 @@ sealed class MediaKeys
         player.PropertyChanged += OnChanged;
     }
 
+    /// <summary>The user pressed a media key, or a button in Windows' panel.</summary>
+    public event Action? Pressed;
+
     public bool Active
     {
         get => _active;
@@ -56,7 +59,7 @@ sealed class MediaKeys
 
     void Show() => fernlight_media_set(_handle, !_active ? 0 : _player.Playing ? 2 : 1, _player.Title, _player.Artist, _player.Album);
 
-    void Press(int button)
+    internal void Press(int button)
     {
         if (!_active) return;
         switch (button)
@@ -66,5 +69,6 @@ sealed class MediaKeys
             case 3: _player.Next(); break;
             case 4: _player.Previous(); break;
         }
+        Pressed?.Invoke();
     }
 }
