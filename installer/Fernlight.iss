@@ -43,7 +43,7 @@ Source: "{#Stage}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 
 [Icons]
 Name: "{autoprograms}\Fernlight"; Filename: "{app}\{#Exe}"
-Name: "{autodesktop}\Fernlight"; Filename: "{app}\{#Exe}"; Tasks: desktopicon
+Name: "{autodesktop}\Fernlight"; Filename: "{app}\{#Exe}"; Tasks: desktopicon; Check: WantsDesktopIcon
 
 [Run]
 Filename: "{app}\{#Exe}"; Parameters: "--allow-firewall"; StatusMsg: "Letting iPhones find this PC..."; Tasks: firewall; Flags: runhidden
@@ -56,6 +56,35 @@ Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=
 const
   RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
   StillRunning = 'Fernlight is still running. Close it, or choose Quit Fernlight from its icon next to the clock, then try again.';
+
+var
+  Updating: Boolean;
+
+function InitializeSetup(): Boolean;
+begin
+  Updating := RegKeyExists(HKA, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{7B0C8E0F-5C0B-4E43-9E0A-2D6F1A8C9B54}_is1');
+  Result := True;
+end;
+
+{ An update keeps what was chosen the first time, without asking again. }
+function ShouldSkipPage(PageID: Integer): Boolean;
+begin
+  Result := Updating and (PageID = wpSelectTasks);
+end;
+
+function UpdateReadyMemo(Space, NewLine, MemoUserInfoInfo, MemoDirInfo, MemoTypeInfo, MemoComponentsInfo, MemoGroupInfo, MemoTasksInfo: String): String;
+begin
+  if Updating then
+    Result := 'Fernlight will be updated to version {#Version}.' + NewLine + 'Your settings and remembered devices stay.'
+  else
+    Result := MemoDirInfo + NewLine + NewLine + MemoTasksInfo;
+end;
+
+{ Doesn't bring back an icon that was deleted since. }
+function WantsDesktopIcon(): Boolean;
+begin
+  Result := not Updating or FileExists(ExpandConstant('{autodesktop}\Fernlight.lnk'));
+end;
 
 function CloseFernlight(): Boolean;
 var
