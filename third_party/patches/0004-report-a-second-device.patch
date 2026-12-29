@@ -1,0 +1,8 @@
+While one device is connected, others are refused with 409. This tells the app when another device really tries to
+connect, so it can offer to switch. GET /info is answered, because phones may send that just to list receivers.
+Refused devices are also hung up on, so that they don't count as part of the session.
+
+raop.h: new callback second_client(cls).
+raop.c, conn_request: "only_info" lets a second device's GET /info through without making it the RAOP connection or
+taking over the remote control id; the 409 reply sets "disconnect" and calls second_client when it came from
+another address.

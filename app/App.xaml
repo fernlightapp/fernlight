@@ -1,0 +1,175 @@
+<Application x:Class="Fernlight.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnMainWindowClose">
+    <Application.Resources>
+        <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="Controls.xaml"/></ResourceDictionary.MergedDictionaries>
+        <FontFamily x:Key="Display">Segoe UI Variable Display, Segoe UI</FontFamily>
+        <FontFamily x:Key="Body">Segoe UI Variable Text, Segoe UI</FontFamily>
+
+        <Style x:Key="KeyFocus">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate><Rectangle Stroke="White" StrokeThickness="2" RadiusX="6" RadiusY="6" Margin="2"/></ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Player buttons. Content is a path drawn on a 24 x 24 grid; FontSize is the size it's shown at. -->
+        <Style x:Key="Key" TargetType="Button">
+            <Setter Property="Width" Value="48"/>
+            <Setter Property="Height" Value="48"/>
+            <Setter Property="FontSize" Value="26"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyFocus}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Back" Background="Transparent" CornerRadius="6">
+                            <Viewbox Width="{TemplateBinding FontSize}" Height="{TemplateBinding FontSize}">
+                                <Canvas Width="24" Height="24">
+                                    <Path Fill="{TemplateBinding Foreground}"
+                                          Data="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                </Canvas>
+                            </Viewbox>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Back" Property="Background" Value="#26FFFFFF"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Back" Property="Background" Value="#40FFFFFF"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="PlayKey" TargetType="Button" BasedOn="{StaticResource Key}">
+            <Setter Property="FontSize" Value="38"/>
+            <Setter Property="Content" Value="M6 4l14 8-14 8z"/>
+            <Setter Property="AutomationProperties.Name" Value="Play"/>
+            <Setter Property="ToolTip" Value="Play"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Playing}" Value="True">
+                    <Setter Property="Content" Value="M6 4h4v16H6zM14 4h4v16h-4z"/>
+                    <Setter Property="AutomationProperties.Name" Value="Pause"/>
+                    <Setter Property="ToolTip" Value="Pause"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="LineKey" TargetType="Button" BasedOn="{StaticResource Key}">
+            <Setter Property="Width" Value="44"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="BorderBrush" Value="#26FFFFFF"/>  <!-- the background under the mouse -->
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Back" Background="Transparent" CornerRadius="6">
+                            <Viewbox Width="{TemplateBinding FontSize}" Height="{TemplateBinding FontSize}">
+                                <Canvas Width="24" Height="24">
+                                    <Path Stroke="{TemplateBinding Foreground}" StrokeThickness="1.8" StrokeLineJoin="Round"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                          Data="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                </Canvas>
+                            </Viewbox>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Back" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Back" Property="Background" Value="#40FFFFFF"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Buttons and lists on the window's own background -->
+        <Style x:Key="WordButton" TargetType="Button">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Background" Value="{DynamicResource Panel}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>  <!-- the background under the mouse -->
+            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource InkFocus}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Back" Background="{TemplateBinding Background}" CornerRadius="6" Padding="18,10,18,11">
+                            <ContentPresenter HorizontalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Back" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Back" Property="Opacity" Value=".75"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="GoButton" TargetType="Button" BasedOn="{StaticResource WordButton}">
+            <Setter Property="Background" Value="{DynamicResource Accent}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+            <Setter Property="Foreground" Value="{DynamicResource OnAccent}"/>
+        </Style>
+        <Style x:Key="InkKey" TargetType="Button" BasedOn="{StaticResource LineKey}">
+            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Panel}"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource InkFocus}"/>
+        </Style>
+        <Style x:Key="SpeakerRow" TargetType="RadioButton">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource InkFocus}"/>
+            <Setter Property="Margin" Value="3,2"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Back" Background="Transparent" CornerRadius="6" Padding="7,7,9,8">
+                            <DockPanel>
+                                <Path x:Name="Check" DockPanel.Dock="Right" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Hidden"
+                                      Stroke="{DynamicResource Accent}" StrokeThickness="2.2" StrokeLineJoin="Round" StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round" Data="M1 6l4 4L14 1"/>
+                                <TextBlock Text="{TemplateBinding Content}" TextTrimming="CharacterEllipsis"/>
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Back" Property="Background" Value="{DynamicResource Panel}"/></Trigger>
+                            <Trigger Property="IsChecked" Value="True"><Setter TargetName="Check" Property="Visibility" Value="Visible"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SliderPart" TargetType="RepeatButton">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RepeatButton">
+                        <Grid Background="Transparent"><Border Height="4" CornerRadius="2" Background="{TemplateBinding Background}"/></Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="VolumeSlider" TargetType="Slider">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource InkFocus}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Track x:Name="PART_Track" Height="32">
+                            <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource SliderPart}" Background="{DynamicResource Accent}"/></Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource SliderPart}" Background="{DynamicResource Line}"/></Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb Width="18" Height="32">
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Grid Background="Transparent"><Ellipse Width="18" Height="18" Fill="{DynamicResource Accent}"/></Grid>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

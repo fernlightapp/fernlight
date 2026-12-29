@@ -1,0 +1,24 @@
+Repeat the mDNS goodbye: a single multicast packet is easily lost on Wi-Fi, and phones then
+keep listing the receiver until its records expire (75 minutes).
+
+--- a/lib/mdnsd/mdnsd.c
++++ b/lib/mdnsd/mdnsd.c
+@@ -1146,8 +1146,14 @@
+         return;
+     }
+ 
+-    MUTEX_LOCK(mdnsd->mutex);
+-    mdns_send_service_locked(mdnsd, service, 0, 0, MDNS_FAMILY_IPV4, NULL);
+-    mdns_send_service_locked(mdnsd, service, 0, 0, MDNS_FAMILY_IPV6, NULL);
+-    MUTEX_UNLOCK(mdnsd->mutex);
++    /* Wi-Fi often drops multicast packets, so say it three times */
++    for (int i = 0; i < 3; i++) {
++        if (i) {
++            sleepms(100);
++        }
++        MUTEX_LOCK(mdnsd->mutex);
++        mdns_send_service_locked(mdnsd, service, 0, 0, MDNS_FAMILY_IPV4, NULL);
++        mdns_send_service_locked(mdnsd, service, 0, 0, MDNS_FAMILY_IPV6, NULL);
++        MUTEX_UNLOCK(mdnsd->mutex);
++    }
+ }

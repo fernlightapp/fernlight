@@ -1,0 +1,3 @@
+UxPlay (GPL-3.0), https://github.com/FDH2/UxPlay
+commit 026f9ba0a59d41002958e32f594c50d4be12c687
+Only lib/ is used. Local changes are in ../patches.

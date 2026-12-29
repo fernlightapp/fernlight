@@ -1,0 +1,24 @@
+<Window x:Class="Fernlight.ShortcutsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Fernlight shortcuts" Width="600" SizeToContent="Height" ResizeMode="CanMinimize" UseLayoutRounding="True"
+        Background="{DynamicResource Bg}" Foreground="{DynamicResource Ink}" FontFamily="{StaticResource Body}" FontSize="16">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="32,10,32,24">
+            <TextBlock Text="Shortcuts in games" FontFamily="{StaticResource Display}" FontSize="30" FontWeight="SemiBold" Margin="0,0,0,12"/>
+            <Border Style="{StaticResource Row}">
+                <DockPanel>
+                    <CheckBox x:Name="On" Style="{StaticResource Switch}" DockPanel.Dock="Right" Margin="24,0,0,0" Checked="On_Changed" Unchecked="On_Changed"
+                              AutomationProperties.Name="Use shortcuts in games"/>
+                    <StackPanel>
+                        <TextBlock Text="Use shortcuts in games"/>
+                        <TextBlock Style="{StaticResource Small}" Text="They work in every program, but only while your iPhone plays music or mirrors here."/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <StackPanel x:Name="Rows"/>
+            <TextBlock x:Name="Hint" Style="{StaticResource Small}" MinHeight="38" Margin="0,10,0,6" AutomationProperties.LiveSetting="Polite"/>
+            <Button Style="{StaticResource WordButton}" Content="Use the original keys" HorizontalAlignment="Left" Click="Reset_Click"/>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

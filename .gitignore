@@ -1,0 +1,12 @@
+# build output
+bin/
+obj/
+.vs/
+*.user
+build-folder.txt
+
+# what Fernlight saves while it runs: settings, remembered devices, logs, recordings
+data/
+*.log
+*.pem
+*.mp4

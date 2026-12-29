@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Music screen directions</title>
+<style>
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:#a9b4bf;color:#16202a;font:16px/1.45 "Segoe UI Variable Display","Segoe UI",sans-serif;padding:32px max(16px,3vw) 64px;color-scheme:light}
+main{max-width:1120px;margin:auto;display:grid;gap:44px}
+.about{display:flex;gap:6px 20px;flex-wrap:wrap;align-items:baseline;margin-bottom:14px}
+.about h2{font-size:24px;line-height:1.1;font-weight:600}
+.about p{max-width:70ch}
+.win{container-type:size;position:relative;width:100%;aspect-ratio:16/9;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px #0004,0 22px 48px -14px #0c1a2a99}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;border-radius:4px}
+button:focus-visible,input:focus-visible+.seam{outline:3px solid currentColor;outline-offset:1px}
+button svg{width:26px;height:26px;fill:currentColor}
+button.main svg{width:38px;height:38px}
+.caption{position:absolute;top:0;right:0;display:flex;z-index:5}
+.caption i{width:44px;height:32px;display:grid;place-items:center}
+.caption svg{width:10px;height:10px;stroke:currentColor;fill:none}
+.keys{display:flex;align-items:center;gap:8px;margin-left:-9px}
+
+.sleeve{color:#fff;background:#000}
+.sleeve .art{position:absolute;inset:0 auto 0 0;height:100%;aspect-ratio:1;display:block}
+.sleeve .pull{position:absolute;inset:0 0 0 100cqh}
+.sleeve .pull canvas{position:absolute;inset:0;width:100%;height:100%}
+.sleeve .shade{position:absolute;inset:0 0 0 var(--p);background:#0000006b}
+.sleeve input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.sleeve .seam{position:absolute;top:0;height:17cqh;left:var(--p);width:2px;background:#fff;pointer-events:none}
+.sleeve .seam b{position:absolute;top:8.5cqh;left:10px;font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
+.sleeve .seam.flip b{left:auto;right:10px}
+.sleeve .words{position:absolute;left:3.4cqw;right:3cqw;bottom:5cqh;pointer-events:none}
+.sleeve .words h3{font-size:clamp(26px,5.3cqw,60px);line-height:1;font-weight:600;letter-spacing:-.022em;text-wrap:balance}
+.sleeve .words p{font-size:clamp(15px,2cqw,22px);line-height:1.3;margin-top:1.8cqh}
+.sleeve .keys{margin-top:4cqh;pointer-events:auto;width:max-content}
+
+
+.headline{background:var(--field);color:var(--ink);font-family:"Bahnschrift","Segoe UI",sans-serif}
+.headline .top{position:absolute;left:3cqw;right:150px;top:4.4cqh;display:flex;gap:16px;align-items:center;height:16cqh}
+.headline .art{height:100%;aspect-ratio:1;display:block}
+.headline .top p{font-size:clamp(15px,2cqw,22px);line-height:1.25;font-weight:600}
+.headline .top span{display:block;font-weight:400}
+.headline .title{position:absolute;left:3cqw;right:3cqw;top:24cqh;height:58cqh;display:flex;flex-direction:column;justify-content:center}
+.headline .title div{white-space:nowrap;width:max-content;font-weight:700;line-height:.92;background:linear-gradient(90deg,var(--ink) var(--f),var(--rest) var(--f));-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.2em;margin-bottom:-.2em}
+.headline .title input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.headline .foot{position:absolute;left:3cqw;right:3cqw;bottom:3.6cqh;display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:500}
+.headline .time{font-variant-numeric:tabular-nums}
+@media(max-width:700px){.win{aspect-ratio:4/5}.sleeve .pull{inset:80cqw 0 0 0}.sleeve .art{height:auto;width:100%}.sleeve .words p{margin-top:4px}.sleeve .keys{margin-top:0}.headline .top{right:100px}}
+</style>
+</head>
+<body>
+<main>
+<section>
+  <div class="about"><h2>Sleeve</h2><p>The cover's edge colors run across the window. Drag anywhere on them to move through the song.</p></div>
+  <div class="win sleeve" id="A">
+    <canvas class="art" width="900" height="900"></canvas>
+    <div class="pull"><canvas width="8" height="900"></canvas><div class="shade"></div>
+      <input type="range" min="0" max="1000" aria-label="Position in song"><div class="seam"><b></b></div>
+      <div class="words"><h3></h3><p class="by"></p>
+        <div class="keys"></div></div>
+    </div>
+    <div class="caption" aria-hidden="true"></div>
+  </div>
+</section>
+<section>
+  <div class="about"><h2>Headline</h2><p>The title is as large as the window allows and colors in as the song plays. Drag across it to move through the song.</p></div>
+  <div class="win headline" id="B">
+    <div class="top"><canvas class="art" width="900" height="900"></canvas><p class="by"></p></div>
+    <div class="title"><section style="display:contents"></section><input type="range" min="0" max="1000" aria-label="Position in song"></div>
+    <div class="foot"><div class="keys"></div><span class="time"></span></div>
+    <div class="caption" aria-hidden="true"></div>
+  </div>
+</section>
+<p>Songs, artists and covers here are made up. Use the next button to see a short, medium and long title.</p>
+</main>
+<script>
+{
+const R=(g,c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+const P=(g,c,...p)=>{g.fillStyle=c;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()};
+const C=(g,c,x,y,r)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+const songs=[
+ {t:'Slow Ferry',a:'Marlow Quay',al:'Harbour Hours',len:234,at:89,c:['#0d3b40','#ffb491','#5b9f9f'],
+  draw(g){['#f2694b','#f7855a','#fba36f','#fdc08b'].forEach((c,i)=>R(g,c,0,i*130,900,131));
+   C(g,'#fff0cf',640,455,118);P(g,'#b5506b',[0,520],[0,420],[150,350],[290,430],[430,390],[560,520]);
+   R(g,'#1d7378',0,520,900,380);R(g,'#175f66',0,610,900,290);R(g,'#114c54',0,720,900,180);R(g,'#0d3b40',0,820,900,80);
+   [[560,548,170],[590,580,110],[540,640,210],[600,680,90],[570,752,140]].forEach(([x,y,w])=>R(g,'#ffd9a8',x,y,w,9));
+   P(g,'#0d2b38',[150,560],[560,560],[520,650],[205,650]);R(g,'#fff4e3',200,490,290,70);R(g,'#fff4e3',250,430,170,60);
+   for(let i=0;i<6;i++)R(g,'#0d3b40',220+i*44,512,24,24);R(g,'#d8432f',330,350,54,80);R(g,'#0d2b38',330,350,54,20);R(g,'#d8432f',163,575,389,12)}},
+ {t:'Kite',a:'Ines Valdor',al:'Small Weather',len:171,at:61,c:['#f6c51d','#14286b','#8d6100'],
+  draw(g){R(g,'#2f6fde',0,0,900,900);P(g,'#5b93ee',[0,0],[900,0],[900,240],[0,620]);
+   P(g,'#f6c51d',[450,90],[720,360],[450,360]);P(g,'#e4372c',[450,90],[180,360],[450,360]);
+   P(g,'#fff',[180,360],[450,360],[450,730]);P(g,'#14286b',[720,360],[450,360],[450,730]);
+   g.strokeStyle='#fff';g.lineWidth=9;g.beginPath();g.moveTo(450,730);g.bezierCurveTo(560,800,320,820,400,905);g.stroke();
+   P(g,'#f6c51d',[0,900],[0,820],[900,700],[900,900])}},
+ {t:'Everyone I know is moving away',a:'Tall Weather',al:'Forwarding Address',len:302,at:187,c:['#eab6d1','#123d2c','#9c4a76'],
+  draw(g){R(g,'#eab6d1',0,0,900,900);C(g,'#fff3d6',700,170,84);R(g,'#1c5a41',70,210,330,690);R(g,'#123d2c',400,210,70,690);R(g,'#d9577f',520,400,290,500);R(g,'#a93661',810,400,90,500);
+   for(let y=0;y<6;y++)for(let x=0;x<3;x++)R(g,(x==1&&y==2)?'#ffd964':'#123d2c',110+x*92,260+y*104,56,66);
+   for(let y=0;y<4;y++)for(let x=0;x<3;x++)R(g,(x==2&&y==1)?'#ffd964':'#a93661',552+x*84,450+y*108,50,64);
+   R(g,'#123d2c',0,850,900,50)}}];
+const ic={prev:'M6 5h3v14H6zM20 5v14L10 12z',next:'M15 5h3v14h-3zM4 5l10 7L4 19z',pause:'M6 4h4v16H6zM14 4h4v16h-4z',play:'M6 4l14 8-14 8z'};
+const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+$$('.keys').forEach(k=>k.innerHTML=`<button data-k="-1" aria-label="Previous song">${svg(ic.prev)}</button><button class="main" data-k="0" aria-label="Pause">${svg(ic.pause)}</button><button data-k="1" aria-label="Next song">${svg(ic.next)}</button>`);
+$$('.caption').forEach(c=>c.innerHTML=['M0 5h10','M.5 .5h9v9h-9z','M0 0l10 10M10 0L0 10'].map(d=>`<i><svg viewBox="0 0 10 10"><path d="${d}"/></svg></i>`).join(''));
+let n=0,pos=songs[0].at,on=true,lines=[];
+const A=$('#A'),B=$('#B'),mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function fit(){
+ const box=$('.title',B),host=$('section',box),W=box.clientWidth,H=box.clientHeight,words=songs[n].t.split(' ');let best=null;
+ const split=k=>{const out=[],tot=songs[n].t.length;let cur='';for(const w of words){if(cur&&out.length<k-1&&(cur+' '+w).length>tot/k+2){out.push(cur);cur=w}else cur=cur?cur+' '+w:w}out.push(cur);return out};
+ const probe=document.createElement('div');host.replaceChildren(probe);
+ const width=(t,s,w)=>{probe.textContent=t;probe.style.fontSize=s+'px';probe.style.fontStretch=w+'%';return probe.getBoundingClientRect().width};
+ for(let k=1;k<=Math.min(3,words.length);k++){const L=split(k);const r=L.map(t=>{let s=H/L.length/.98;const min=width(t,s,75);if(min>W)return{t,s:s*W/min,w:75};let a=75,b=100;for(let i=0;i<9;i++){const m=(a+b)/2;width(t,s,m)<=W?a=m:b=m}return{t,s,w:a}});
+  const score=r.reduce((q,x)=>q+x.s*width(x.t,x.s,x.w),0);if(!best||score>best.score)best={r,score}}
+ host.replaceChildren(...best.r.map(x=>{const d=document.createElement('div');d.textContent=x.t;d.style.fontSize=x.s+'px';d.style.fontStretch=x.w+'%';return d}));lines=[...host.children]}
+function load(){const s=songs[n];
+ const a=$('.art',A),b=$('.art',B);s.draw(a.getContext('2d'));b.getContext('2d').drawImage(a,0,0);
+ const g=$('.pull canvas',A).getContext('2d');g.drawImage(a,898,0,1,900,0,0,8,900);g.fillStyle='#00000073';g.fillRect(0,0,8,900);
+ $('h3',A).textContent=s.t;$('.by',A).textContent=s.a+', '+s.al;
+ const p=$('.by',B),sp=document.createElement('span');sp.textContent=s.al;p.replaceChildren(s.a,sp);
+ ['--field','--ink','--rest'].forEach((k,i)=>B.style.setProperty(k,s.c[i]));fit();tick()}
+function tick(){const s=songs[n],f=pos/s.len;
+ $('.pull',A).style.setProperty('--p',f*100+'%');$('.seam',A).classList.toggle('flip',f>.8);$('.seam b',A).textContent=mm(pos);
+ const ws=lines.map(l=>l.offsetWidth),tot=ws.reduce((a,b)=>a+b,0);let done=f*tot;lines.forEach((l,i)=>{l.style.setProperty('--f',Math.max(0,Math.min(1,done/ws[i]))*100+'%');done-=ws[i]});
+ $('.time',B).textContent=mm(pos)+' of '+mm(s.len);
+ $$('input').forEach(i=>{i.value=f*1000;i.setAttribute('aria-valuetext',mm(pos)+' of '+mm(s.len))})}
+$$('input').forEach(i=>i.oninput=()=>{pos=i.value/1000*songs[n].len;tick()});
+document.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=+b.dataset.k;
+ if(k){n=(n+k+songs.length)%songs.length;pos=songs[n].at;load()}
+ else{on=!on;$$('.main').forEach(m=>{m.innerHTML=svg(on?ic.pause:ic.play);m.setAttribute('aria-label',on?'Pause':'Play')})}};
+setInterval(()=>{if(!on)return;pos+=.5;if(pos>=songs[n].len)pos=0;tick()},500);
+load();
+let W0=innerWidth;const ro=new ResizeObserver(()=>{fit();tick()});ro.observe(B);
+}
+</script>
+</body>
+</html>

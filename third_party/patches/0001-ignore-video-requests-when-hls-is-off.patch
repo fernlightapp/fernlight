@@ -1,0 +1,8 @@
+Video (HTTP/1.1) requests were still handled when they carried a CSeq header, without any pairing,
+even with HLS support off. That let any device on the network end a session or trip an assertion.
+
+--- a/lib/raop.c
++++ b/lib/raop.c
+@@ conn_request @@
+-    if (!cseq && !raop->hls_support && !ble) {
++    if (!raop->hls_support && !ble && (!cseq || strcmp(protocol, "RTSP/1.0"))) {

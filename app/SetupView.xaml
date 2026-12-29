@@ -1,0 +1,37 @@
+<!-- First-time setup: the PC's name, the look, and what closing does. -->
+<UserControl x:Class="Fernlight.SetupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Fernlight"
+             Background="{DynamicResource Bg}" Foreground="{DynamicResource Ink}" FontSize="16">
+    <Grid Margin="48,24">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" VerticalAlignment="Center" Focusable="False">
+            <StackPanel Margin="4">
+                <TextBlock x:Name="Count" FontSize="15" Margin="0,0,0,8" Foreground="{DynamicResource Soft}"/>
+                <TextBlock x:Name="Heading" FontFamily="{StaticResource Display}" FontSize="36" FontWeight="SemiBold" LineHeight="40" TextWrapping="Wrap"/>
+                <TextBlock x:Name="Detail" FontSize="17" Margin="0,10,0,20" TextWrapping="Wrap" Foreground="{DynamicResource Soft}"/>
+                <TextBox x:Name="PcName" Style="{StaticResource Field}" MaxWidth="320" HorizontalAlignment="Left" Width="320"
+                         TextChanged="PcName_Changed" AutomationProperties.Name="PC name"/>
+                <local:ThemePicker x:Name="Look" Visibility="Collapsed"/>
+                <local:ClosingPicker x:Name="Closing" Visibility="Collapsed"/>
+                <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
+                    <Button x:Name="Next" Style="{StaticResource GoButton}" Content="Continue" IsDefault="True" Click="Next_Click"/>
+                    <Button x:Name="Back" Style="{StaticResource WordButton}" Margin="10,0,0,0" Content="Back" Click="Back_Click"/>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+        <!-- What the iPhone will show -->
+        <Border x:Name="Phone" Grid.Column="1" Width="220" Height="400" Margin="40,0,0,0" CornerRadius="32" Background="{DynamicResource Panel}" Padding="18,40,18,18">
+            <StackPanel>
+                <TextBlock Text="Screen Mirroring" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                <Border Background="{DynamicResource Bg}" CornerRadius="8" Padding="14,11,14,12">
+                    <TextBlock x:Name="Shown" FontSize="15" TextWrapping="Wrap"/>
+                </Border>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

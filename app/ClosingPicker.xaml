@@ -1,0 +1,41 @@
+<UserControl x:Class="Fernlight.ClosingPicker"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <Border Style="{StaticResource Row}">
+            <DockPanel>
+                <CheckBox x:Name="WithWindows" Style="{StaticResource Switch}" DockPanel.Dock="Right" Margin="24,0,0,0" Checked="WithWindows_Changed" Unchecked="WithWindows_Changed"
+                          AutomationProperties.Name="Start with Windows"/>
+                <StackPanel>
+                    <TextBlock Text="Start with Windows"/>
+                    <TextBlock Style="{StaticResource Small}" Text="Fernlight waits in the tray, ready for your iPhone."/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Border Style="{StaticResource Row}">
+            <DockPanel>
+                <Border DockPanel.Dock="Right" Background="{DynamicResource Panel}" CornerRadius="6" Padding="3" VerticalAlignment="Center" Margin="24,0,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="ToTray" Style="{StaticResource Segment}" GroupName="Close" Content="Keep in the tray" Checked="Close_Checked"/>
+                        <RadioButton x:Name="ToEnd" Style="{StaticResource Segment}" GroupName="Close" Content="Close completely" Checked="Close_Checked"/>
+                    </StackPanel>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="When I close Fernlight"/>
+                    <TextBlock Style="{StaticResource Small}" Text="In the tray, your iPhone can still find this PC."/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border Style="{StaticResource Row}">
+            <DockPanel>
+                <CheckBox x:Name="Remind" Style="{StaticResource Switch}" DockPanel.Dock="Right" Margin="24,0,0,0" Checked="Remind_Changed" Unchecked="Remind_Changed"
+                          AutomationProperties.Name="Remind me to switch my music back"/>
+                <StackPanel>
+                    <TextBlock Text="Remind me to switch my music back"/>
+                    <TextBlock Style="{StaticResource Small}" Text="Shows how, when you close Fernlight while music is connected."/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

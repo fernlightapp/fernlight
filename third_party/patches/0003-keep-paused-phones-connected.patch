@@ -1,0 +1,46 @@
+Keep a phone with paused music connected. The library hung up after 60 silent seconds, and iPhones don't
+reconnect by themselves. TCP keep-alive finds phones that really left.
+
+--- a/lib/httpd.c
++++ b/lib/httpd.c
+@@ -28,6 +28,9 @@
+ #include "compat.h"
+ #include "logger.h"
+ #include "utils.h"
++#ifdef _WIN32
++#include <mstcpip.h>
++#endif
+ 
+ static const char *typename[] = {
+     [CONNECTION_TYPE_UNKNOWN] = "Unknown",
+@@ -304,6 +307,13 @@
+         return -1;
+     }
+ 
++#ifdef _WIN32
++    /* ask a silent client every 30 seconds whether it is still there; a vanished one is dropped after 10 tries */
++    struct tcp_keepalive keepalive = { 1, 30000, 10000 };
++    DWORD unused = 0;
++    WSAIoctl(fd, SIO_KEEPALIVE_VALS, &keepalive, sizeof(keepalive), NULL, 0, &unused, NULL, NULL);
++#endif
++
+     local_saddrlen = sizeof(local_saddr);
+     ret = getsockname(fd, (struct sockaddr *)&local_saddr, &local_saddrlen);
+     if (ret == -1) {
+@@ -365,7 +375,6 @@
+ {
+     httpd_t *httpd = arg;
+     char buffer[1024];
+-    int timeout_limit = 60; //drop connection after 60 secs of silence
+ 
+     bool logger_debug = (logger_get_level(httpd->logger) >= LOGGER_DEBUG);
+     assert(httpd);
+@@ -414,6 +423,8 @@
+                 httpd_remove_connection(httpd, connection, 0);
+                 continue;
+             }
++            /* a phone with paused music may stay silent for long, and doesn't come back by itself after a hang-up */
++            int timeout_limit = connection->type == CONNECTION_TYPE_RAOP ? 3600 : 60;
+             if (now - connection->last_active > timeout_limit) {
+                 logger_log(httpd->logger, LOGGER_WARNING,
+                            "httpd closing dead connection on socket %d after timeout_limit = %d seconds of inactivity",

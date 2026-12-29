@@ -1,0 +1,25 @@
+<!-- "My iPhone can't see this PC" -->
+<Window x:Class="Fernlight.CheckWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Fernlight connection check" Width="620" SizeToContent="Height" ResizeMode="CanMinimize" UseLayoutRounding="True"
+        Background="{DynamicResource Bg}" Foreground="{DynamicResource Ink}" FontFamily="{StaticResource Body}" FontSize="16">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="32,10,32,24">
+            <TextBlock x:Name="Heading" FontFamily="{StaticResource Display}" FontSize="30" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,12"
+                       AutomationProperties.LiveSetting="Polite"/>
+            <StackPanel x:Name="Results" MinHeight="120"/>
+            <StackPanel x:Name="Phone">
+                <Border Style="{StaticResource Row}">
+                    <StackPanel>
+                        <TextBlock Text="On your iPhone"/>
+                        <TextBlock Style="{StaticResource Small}" Text="Use the same Wi-Fi as this PC, not a guest network or mobile data."/>
+                        <TextBlock Style="{StaticResource Small}" Text="Turn off any VPN."/>
+                        <TextBlock Style="{StaticResource Small}" Text="Turn Wi-Fi off and on, then open Screen Mirroring again."/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+            <Button x:Name="Again" Style="{StaticResource WordButton}" Content="Check again" HorizontalAlignment="Left" Margin="0,8,0,0" Click="Again_Click"/>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

@@ -1,0 +1,77 @@
+<!-- A small looping drawing of an iPhone: tap the speaker icon under the song, then choose the iPhone. -->
+<UserControl x:Class="Fernlight.SpeakerGuide"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="220" Height="400" IsHitTestVisible="False" Foreground="{DynamicResource Ink}">
+    <Grid>
+        <Border CornerRadius="32" Background="{DynamicResource Panel}"/>
+        <Canvas Width="220" Height="400">
+            <Canvas.Clip><RectangleGeometry Rect="0,0,220,400" RadiusX="32" RadiusY="32"/></Canvas.Clip>
+
+            <!-- The song that is playing -->
+            <Border Canvas.Left="30" Canvas.Top="36" Width="160" Height="160" CornerRadius="10" Background="{DynamicResource Accent}">
+                <Viewbox Width="72" Height="72">
+                    <Path Stretch="Uniform" Fill="{DynamicResource OnAccent}" Data="M9 4l11-2v14a3 3 0 1 1-2-2.8V6.4L11 7.7V18a3 3 0 1 1-2-2.8z"/>
+                </Viewbox>
+            </Border>
+            <Border Canvas.Left="30" Canvas.Top="212" Width="104" Height="10" CornerRadius="5" Background="{DynamicResource Ink}"/>
+            <Border Canvas.Left="30" Canvas.Top="230" Width="68" Height="8" CornerRadius="4" Background="{DynamicResource Soft}"/>
+            <Border Canvas.Left="30" Canvas.Top="256" Width="160" Height="4" CornerRadius="2" Background="{DynamicResource Soft}" Opacity=".4"/>
+            <Border Canvas.Left="30" Canvas.Top="256" Width="62" Height="4" CornerRadius="2" Background="{DynamicResource Soft}"/>
+            <Viewbox Canvas.Left="44" Canvas.Top="276" Width="132" Height="32">
+                <Path Fill="{DynamicResource Ink}"
+                      Data="M12 8v16L0 16zM24 8v16L12 16zM42 4h6v24h-6zM54 4h6v24h-6zM78 8v16l12-8zM90 8v16l12-8z"/>
+            </Viewbox>
+
+            <!-- The speaker icon: a small TV while playing here, AirPlay's own icon otherwise. Listening together is next to it. -->
+            <Grid x:Name="TvIcon" Canvas.Left="70" Canvas.Top="331" Width="28" Height="22">
+                <Border CornerRadius="6" Background="{DynamicResource Ink}"/>
+                <TextBlock Text="tv" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-3,0,0"
+                           Foreground="{DynamicResource Panel}"/>
+            </Grid>
+            <Canvas x:Name="AirIcon" Canvas.Left="72" Canvas.Top="330" Opacity="0">
+                <Path Stroke="{DynamicResource Ink}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                      Data="M4.6 18.4a10 10 0 1 1 14.8 0M7.8 15a5.6 5.6 0 1 1 8.4 0"/>
+                <Path Fill="{DynamicResource Ink}" Data="M12 14l6 8H6z"/>
+            </Canvas>
+            <Path Canvas.Left="122" Canvas.Top="330" Fill="{DynamicResource Soft}"
+                  Data="M9 4a4 4 0 1 1 0 8a4 4 0 1 1 0-8zM1 21c0-5 3.500-7 8-7s8 2 8 7zM18 5.500a3.300 3.300 0 1 1 0 6.600a3.300 3.300 0 0 1-1.500-.4a6 6 0 0 0 0-5.800a3.300 3.300 0 0 1 1.500-.4zM17.500 14c3.800 0 6.500 2 6.500 6h-5c-.2-2.500-1-4.500-2.500-5.900z"/>
+            <Grid Canvas.Top="356" Width="220">
+                <TextBlock x:Name="OnPc" Text="Fernlight" FontSize="11" HorizontalAlignment="Center" Foreground="{DynamicResource Soft}"/>
+                <TextBlock x:Name="OnPhone" Text="iPhone" FontSize="11" HorizontalAlignment="Center" Foreground="{DynamicResource Soft}" Opacity="0"/>
+            </Grid>
+
+            <!-- The list of speakers -->
+            <Rectangle x:Name="Dim" Width="220" Height="400" Fill="Black" Opacity="0"/>
+            <Border x:Name="Sheet" Canvas.Left="8" Canvas.Top="220" Width="204" Height="172" CornerRadius="24" Background="{DynamicResource Bg}">
+                <Border.RenderTransform><TranslateTransform x:Name="SheetMove" Y="200"/></Border.RenderTransform>
+                <Canvas>
+                    <TextBlock Canvas.Left="18" Canvas.Top="16" Text="Speakers" FontSize="12" Foreground="{DynamicResource Soft}"/>
+                    <Path Canvas.Left="18" Canvas.Top="50" Fill="{DynamicResource Ink}"
+                          Data="M6 0h8a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2zM6 3v14h8V3z"/>
+                    <TextBlock Canvas.Left="48" Canvas.Top="51" Text="iPhone" FontSize="15" FontWeight="SemiBold"/>
+                    <Border Canvas.Left="18" Canvas.Top="88" Width="168" Height="1" Background="{DynamicResource Line}"/>
+                    <Path Canvas.Left="18" Canvas.Top="106" Fill="{DynamicResource Ink}"
+                          Data="M1 0h18a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-7v3h3v2H5v-2h3v-3H1a1 1 0 0 1-1-1V1a1 1 0 0 1 1-1zM2 2v11h16V2z"/>
+                    <TextBlock x:Name="PcRow" Canvas.Left="48" Canvas.Top="105" MaxWidth="114" TextTrimming="CharacterEllipsis" Text="Fernlight" FontSize="15" FontWeight="SemiBold"/>
+                    <Path x:Name="PhoneCheck" Canvas.Left="168" Canvas.Top="54" Stroke="{DynamicResource Accent}" StrokeThickness="2.6"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M1 7l5 5L16 1" Opacity="0"/>
+                    <Path x:Name="PcCheck" Canvas.Left="168" Canvas.Top="108" Stroke="{DynamicResource Accent}" StrokeThickness="2.6"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M1 7l5 5L16 1"/>
+                </Canvas>
+            </Border>
+
+            <!-- The fingertip -->
+            <Ellipse x:Name="Finger" Canvas.Left="-22" Canvas.Top="-22" Width="44" Height="44" Fill="{DynamicResource Accent}" Opacity="0"
+                     Stroke="{DynamicResource Bg}" StrokeThickness="2" RenderTransformOrigin="0.5,0.5">
+                <Ellipse.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform x:Name="FingerPress"/>
+                        <TranslateTransform x:Name="FingerMove"/>
+                    </TransformGroup>
+                </Ellipse.RenderTransform>
+            </Ellipse>
+        </Canvas>
+        <Border CornerRadius="32" BorderBrush="{DynamicResource Soft}" BorderThickness="3"/>
+    </Grid>
+</UserControl>

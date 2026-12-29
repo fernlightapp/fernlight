@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>  <!-- only for the tray icon -->
+    <Version>0.9.0</Version>
+    <ApplicationIcon>Fernlight.ico</ApplicationIcon>
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>  <!-- the manifest sets the DPI mode, for WPF -->
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <EngineDir Condition="'$(EngineDir)' == ''">C:\fernlight-build\engine</EngineDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms"/>
+    <Using Remove="System.Drawing"/>
+    <Resource Include="Fernlight.ico"/>
+    <None Include="..\LICENSE.txt;..\THIRD_PARTY_NOTICES.txt" CopyToOutputDirectory="PreserveNewest"/>
+    <None Include="$(EngineDir)\engine.dll" Link="engine.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

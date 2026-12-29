@@ -1,0 +1,8 @@
+A random PIN was dropped at the first attempt, right or wrong. iPhones ask again after a wrong PIN without requesting a
+new one, and seem to try a PIN they saved earlier first, so a phone that had been paired before could not pair again.
+The PIN now lasts for three attempts, and ends when one succeeds.
+
+raop.c: raop_s gets "int pin_tries".
+raop_handlers.h, pair-pin-start: sets it to 3 with a new random PIN.
+raop_handlers.h, pair-setup-pin: step 1 counts it down instead of clearing the PIN; step 2 clears the PIN when the
+proof is right.

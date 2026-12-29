@@ -1,0 +1,5 @@
+* text=auto
+*.patch -text
+third_party/UxPlay/** -text
+*.ico binary
+*.png binary

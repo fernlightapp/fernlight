@@ -1,0 +1,22 @@
+<UserControl x:Class="Fernlight.ThemePicker"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <ItemsControl x:Name="Tiles" Margin="-4,6,-4,16" Focusable="False">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <RadioButton Style="{StaticResource ThemeTile}" GroupName="Theme" Checked="Theme_Checked" AutomationProperties.Name="{Binding Name}"/>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Border Style="{StaticResource Row}">
+            <DockPanel>
+                <CheckBox x:Name="Match" Style="{StaticResource Switch}" DockPanel.Dock="Right" Checked="Match_Changed" Unchecked="Match_Changed"
+                          AutomationProperties.Name="Match Windows light and dark"/>
+                <TextBlock Text="Match Windows light and dark" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+    </StackPanel>
+</UserControl>
