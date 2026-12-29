@@ -47,6 +47,7 @@ public partial class SettingsWindow : Window
         NewDevices.IsChecked = _settings.AllowNew;
         Clean.IsChecked = _settings.Clean;
         News.IsChecked = _settings.CheckUpdates;
+        NewSongs.IsChecked = _settings.ShowNewSongs;
         _refreshing = false;
     }
 
@@ -90,6 +91,13 @@ public partial class SettingsWindow : Window
         _settings.Clean = Clean.IsChecked == true;
         _settings.Save();
         CleanChanged?.Invoke();
+    }
+
+    void NewSongs_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_refreshing) return;
+        _settings.ShowNewSongs = NewSongs.IsChecked == true;
+        _settings.Save();
     }
 
     void News_Changed(object sender, RoutedEventArgs e)

@@ -70,6 +70,16 @@
         </Border>
         <Border Style="{StaticResource Row}">
             <DockPanel>
+                <CheckBox x:Name="NewSongs" Style="{StaticResource Switch}" DockPanel.Dock="Right" Margin="24,0,0,0" Checked="NewSongs_Changed" Unchecked="NewSongs_Changed"
+                          AutomationProperties.Name="Show each new song"/>
+                <StackPanel>
+                    <TextBlock Text="Show each new song"/>
+                    <TextBlock Style="{StaticResource Small}" Text="For a moment at the top right, unless you can already see the player."/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Border Style="{StaticResource Row}">
+            <DockPanel>
                 <CheckBox x:Name="Clean" Style="{StaticResource Switch}" DockPanel.Dock="Right" Margin="24,0,0,0" Checked="Clean_Changed" Unchecked="Clean_Changed"
                           AutomationProperties.Name="Extra window for OBS"/>
                 <StackPanel>

@@ -163,6 +163,14 @@ public partial class MainWindow : Window
                 OnEngine(JsonDocument.Parse("""{"event":"audio_started","music":true}""").RootElement, null);
                 OnEngine(JsonDocument.Parse("""{"event":"playback","playing":true}""").RootElement, null);
             }
+            if (args.Contains("--new-songs"))  // every 5 seconds the phone tells about a song, each one twice
+            {
+                for (int i = 0; !_stopped; i++)
+                {
+                    await Task.Delay(5000);
+                    OnEngine(JsonDocument.Parse($"{{\"event\":\"track\",\"title\":\"Song {i / 2 + 1}\",\"artist\":\"Tall Weather\",\"album\":\"Two\"}}").RootElement, null);
+                }
+            }
             if (args.Contains("--media-keys"))  // presses Next every 5 seconds
             {
                 while (!_stopped)
@@ -305,7 +313,9 @@ public partial class MainWindow : Window
                 _player.SetRunning(false, restarting: true);
                 break;
             case "track":
+                bool another = _player.Title != "" && Text("title") != "" && (Text("title"), Text("artist")) != (_player.Title, _player.Artist);
                 _player.SetTrack(Text("title"), Text("artist"), Text("album"));
+                if (another && _settings.ShowNewSongs) ShowSong();
                 break;
             case "cover":
                 _player.SetCover(data);
