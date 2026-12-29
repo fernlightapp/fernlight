@@ -38,13 +38,15 @@ static class Network
         var addresses = Addresses();
         if (addresses.Count == 0)
             return [new(false, "This PC isn't on a network", "Connect it to the same router as your iPhone, by cable or Wi-Fi.", Fix.NetworkSettings)];
-        results.Add(new(true, "Connected to your network", $"This PC's address is {addresses[0]}."));
+        var reached = addresses.FirstOrDefault(a => Answers(a, name));
+        results.Add(new(true, "Connected to your network", $"This PC's address is {reached ?? addresses[0]}."));
 
         try
         {
             var (isPublic, allowed, blocked) = ReadFirewall();
-            results.Add(isPublic
-                ? new(false, "Windows treats this network as public", "That hides this PC from your iPhone. If this is your home network, open its settings and choose Private.", Fix.NetworkSettings)
+            var open = PublicNetworks();
+            results.Add(isPublic || open.Count > 0
+                ? new(false, open.Count > 0 ? $"Windows treats {string.Join(" and ", open)} as public" : "Windows treats this network as public", "That hides this PC from your iPhone. If this is your home network, open its settings and choose Private.", Fix.NetworkSettings)
                 : new(true, "This network is private", "Devices on it may find each other."));
             results.Add(blocked ? new(false, "Windows Firewall blocks Fernlight", "Allow it on private networks. Windows asks for permission first.", Fix.Firewall)
                 : allowed ? new(true, "Windows Firewall lets Fernlight through", "Only on private networks.")
@@ -59,13 +61,51 @@ static class Network
         results.Add(vpn == null ? new(true, "No VPN is in the way", "None is running on this PC.")
             : new(false, "A VPN is running", "Some VPNs hide this PC from your iPhone. Turn it off and try again."));
 
-        results.Add(addresses.Any(a => Answers(a, name)) ? new(true, "Fernlight answers when it's called", $"It's listed as {name}.")
+        results.Add(reached != null ? new(true, "Fernlight answers when it's called", $"It's listed as {name}.")
             : new(false, "Fernlight isn't answering", "Restarting its receiver usually helps.", Fix.Restart));
         return results;
     }
 
-    static bool IsVpn(string adapter) => new[] { "vpn", "wireguard", "wintun", "tap-windows", "nordlynx", "tailscale", "zerotier", "anyconnect", "fortinet", "ppp" }
+    static bool IsVpn(string adapter) => new[] { "vpn", "wireguard", "wintun", "tap-windows", "nordlynx", "tailscale", "zerotier", "anyconnect", "fortinet", "mullvad", "surfshark", "ppp" }
         .Any(word => adapter.Contains(word, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>The start of Windows' own interface. Its adapter id can't be read through dynamic.</summary>
+    [System.Runtime.InteropServices.ComImport, System.Runtime.InteropServices.Guid("DCB00005-570F-4A9B-8D69-199FDBA5723B")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsDual)]
+    interface INetworkConnection
+    {
+        [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.IDispatch)] object GetNetwork();
+        void IsConnectedToInternet();
+        void IsConnected();
+        void GetConnectivity();
+        void GetConnectionId();
+        Guid GetAdapterId();
+    }
+
+    /// <summary>
+    /// The networks this PC uses that Windows treats as public. With two connections, only one of them may be.
+    /// VPNs don't count: they usually are public, and phones don't come in that way.
+    /// </summary>
+    static List<string> PublicNetworks()
+    {
+        if (App.Testing && Environment.GetEnvironmentVariable("FERNLIGHT_PUBLIC") is { Length: > 0 } pretend) return [.. pretend.Split('|')];
+        var found = new List<string>();
+        try
+        {
+            var home = Adapters().Where(a => !IsVpn($"{a.Name} {a.Description}") && a.GetIPProperties().GatewayAddresses.Count > 0)
+                .Select(a => Guid.TryParse(a.Id, out var id) ? id : Guid.Empty).ToHashSet();
+            dynamic manager = Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("DCB00C01-570F-4A9B-8D69-199FDBA5723B"), throwOnError: true)!)!;
+            foreach (object item in manager.GetNetworkConnections())
+            {
+                var connection = (INetworkConnection)item;
+                if (!home.Contains(connection.GetAdapterId())) continue;
+                dynamic network = connection.GetNetwork();
+                if ((int)network.GetCategory() == 0) found.Add($"\"{(string)network.GetName()}\"");
+            }
+        }
+        catch (Exception e) when (e is System.Runtime.InteropServices.COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or InvalidCastException or ArgumentException) { }
+        return [.. found.Distinct()];
+    }
 
     static (bool Public, bool Allowed, bool Blocked) ReadFirewall()
     {

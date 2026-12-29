@@ -1,0 +1,64 @@
+Announce the address of the real network card. The first adapter with a gateway can be a VPN's, and
+phones can't reach this PC through that.
+
+--- a/lib/mdnsd/mdnsd.c
++++ b/lib/mdnsd/mdnsd.c
+@@ -368,24 +368,42 @@ static uint32_t mdns_get_default_ipv4(void)
+     }
+     
+     if (dwRetVal == NO_ERROR) {
+-        PIP_ADAPTER_ADDRESSES pCurr = pAddresses;
+-        while (pCurr) {
+-            // Precise target filters to bypass the Hyper-V virtual adapter loopback capture
+-            if (pCurr->OperStatus == IfOperStatusUp && 
+-                pCurr->IfType != IF_TYPE_SOFTWARE_LOOPBACK &&
+-                pCurr->FirstGatewayAddress != NULL && 
+-                wcsstr(pCurr->Description, L"Hyper-V") == NULL &&
+-                wcsstr(pCurr->Description, L"Virtual") == NULL &&
+-                wcsstr(pCurr->Description, L"WSL") == NULL &&
+-                wcsstr(pCurr->Description, L"vEthernet") == NULL) {
+-                
+-                if (pCurr->FirstUnicastAddress != NULL) {
+-                    struct sockaddr_in *sockaddr_ipv4 = (struct sockaddr_in *)pCurr->FirstUnicastAddress->Address.lpSockaddr;
+-                    addr = sockaddr_ipv4->sin_addr.s_addr;
+-                    break; 
++        PIP_ADAPTER_ADDRESSES pCurr;
++        int best = -1;
++        ULONG best_metric = 0;
++        for (pCurr = pAddresses; pCurr; pCurr = pCurr->Next) {
++            PIP_ADAPTER_UNICAST_ADDRESS unicast;
++            uint32_t candidate = 0;
++            int score = 0;
++            MIB_IF_ROW2 row;
++
++            if (pCurr->OperStatus != IfOperStatusUp ||
++                pCurr->IfType == IF_TYPE_SOFTWARE_LOOPBACK ||
++                pCurr->FirstGatewayAddress == NULL) {
++                continue;
++            }
++            for (unicast = pCurr->FirstUnicastAddress; unicast && !candidate; unicast = unicast->Next) {
++                uint32_t a = ((struct sockaddr_in *) unicast->Address.lpSockaddr)->sin_addr.s_addr;
++                if ((ntohl(a) >> 16) != 0xa9fe) {  /* 169.254.x.x: got no address from the network */
++                    candidate = a;
+                 }
+             }
+-            pCurr = pCurr->Next;
++            if (!candidate) {
++                continue;
++            }
++            /* Phones reach this PC through its real network card, not through a VPN's adapter */
++            memset(&row, 0, sizeof(row));
++            row.InterfaceIndex = pCurr->IfIndex;
++            if (GetIfEntry2(&row) == NO_ERROR && row.InterfaceAndOperStatusFlags.HardwareInterface) {
++                score = 2;
++            } else if (pCurr->IfType == IF_TYPE_ETHERNET_CSMACD || pCurr->IfType == IF_TYPE_IEEE80211) {
++                score = 1;
++            }
++            if (score > best || (score == best && pCurr->Ipv4Metric < best_metric)) {
++                best = score;
++                best_metric = pCurr->Ipv4Metric;
++                addr = candidate;
++            }
+         }
+     }
+     free(pAddresses);

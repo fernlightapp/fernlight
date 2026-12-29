@@ -7,6 +7,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE RelWithDebInfo)
 endif()
+get_filename_component(SOURCE_ROOT ${CMAKE_CURRENT_SOURCE_DIR} DIRECTORY)
+add_compile_options(-ffile-prefix-map=${SOURCE_ROOT}/=)  # keep the builder's folders out of the result
 set(NO_MARCH_NATIVE ON)  # the result must run on other PCs too
 
 set(UXPLAY ${CMAKE_CURRENT_SOURCE_DIR}/../third_party/UxPlay/lib)
