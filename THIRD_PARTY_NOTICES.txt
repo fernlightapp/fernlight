@@ -30,7 +30,7 @@ Libraries that Fernlight runs with
 GStreamer and its plugins             https://gstreamer.freedesktop.org
   GNU LGPL 2.1 or later
 FFmpeg                                https://ffmpeg.org
-  GNU GPL 3.0 or later, as built by MSYS2
+  GNU LGPL 2.1 or later
 GLib                                  https://gitlab.gnome.org/GNOME/glib
   GNU LGPL 2.1 or later
 libplist                              https://libimobiledevice.org

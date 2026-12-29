@@ -44,7 +44,7 @@ You need Windows 11, the [.NET 10 SDK](https://dotnet.microsoft.com/download) an
 
 The builds go to `C:\fernlight-build`. To use another folder, put its path in a file called `build-folder.txt`.
 
-To make an installer, get [Inno Setup 7](https://jrsoftware.org/isinfo.php) and run `build-installer.ps1`. It needs no other downloads on the PC it's used on, and keeps its settings in `%LOCALAPPDATA%\Fernlight`.
+To make an installer, get [Inno Setup 7](https://jrsoftware.org/isinfo.php), plus the packages `make` and `mingw-w64-ucrt-x86_64-nasm` from MSYS2, and run `build-installer.ps1`. It also builds a small FFmpeg from its source. It needs no other downloads on the PC it's used on, and keeps its settings in `%LOCALAPPDATA%\Fernlight`.
 
 If Windows Firewall asks, allow Fernlight on private networks. Without that, your iPhone can't find the PC.
 

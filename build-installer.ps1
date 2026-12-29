@@ -31,6 +31,9 @@ $lib = "$stage\gstreamer\lib\gstreamer-1.0"
 New-Item -ItemType Directory -Force $bin, $lib, "$stage\licenses" | Out-Null
 $todo = New-Object Collections.Queue
 $todo.Enqueue("$engine\engine.dll")
+# Our own small FFmpeg takes the place of MSYS2's.
+$ffmpeg = "$(& "$PSScriptRoot\build-folder.ps1")\ffmpeg\small"
+if (-not (Test-Path "$ffmpeg\bin\avcodec-*.dll")) { & "$PSScriptRoot\build-ffmpeg.ps1" | Out-Null }
 foreach ($p in $plugins) {
     Copy-Item "$ucrt\lib\gstreamer-1.0\libgst$p.dll" $lib
     $todo.Enqueue("$lib\libgst$p.dll")
@@ -38,22 +41,25 @@ foreach ($p in $plugins) {
 while ($todo.Count) {
     foreach ($line in objdump -p $todo.Dequeue() | Select-String 'DLL Name: (.+)$') {
         $name = $line.Matches[0].Groups[1].Value.Trim()
-        if ((Test-Path "$bin\$name") -or -not (Test-Path "$ucrt\bin\$name")) { continue }  # there already, or part of Windows
-        Copy-Item "$ucrt\bin\$name" $bin
+        $from = "$ffmpeg\bin\$name", "$ucrt\bin\$name" | Where-Object { Test-Path $_ } | Select-Object -First 1
+        if ((Test-Path "$bin\$name") -or -not $from) { continue }  # there already, or part of Windows
+        Copy-Item $from $bin
         $todo.Enqueue("$bin\$name")
     }
 }
 
 # The license of every package those libraries come from.
 function Get-Field($info, $field) { (($info | Select-String "^$field\s*: (.*)$").Matches[0].Groups[1].Value -replace 'spdx:', '').Trim() }
-$packages = & $pacman -Qqo (Get-ChildItem $bin | ForEach-Object { "/ucrt64/bin/$($_.Name)" }) | Sort-Object -Unique
+$packages = & $pacman -Qqo (Get-ChildItem $bin | Where-Object { -not (Test-Path "$ffmpeg\bin\$($_.Name)") } | ForEach-Object { "/ucrt64/bin/$($_.Name)" }) | Sort-Object -Unique
 $list = foreach ($p in $packages) {
     $info = & $pacman -Qi $p
     $short = $p -replace '^mingw-w64-ucrt-x86_64-', ''
     "$short $(Get-Field $info 'Version')`n    $(Get-Field $info 'Licenses')`n    $(Get-Field $info 'URL')"
     if (Test-Path "$ucrt\share\licenses\$short") { Copy-Item "$ucrt\share\licenses\$short" "$stage\licenses\$short" -Recurse }
 }
-$head = "The libraries in the gstreamer folder, as built by MSYS2 (https://packages.msys2.org).`nTheir source code is at https://repo.msys2.org/mingw/sources/`n`n"
+Copy-Item "$ffmpeg\COPYING.LGPLv2.1" "$stage\licenses\LGPL-2.1.txt"
+$head = "FFmpeg 9.1`n    LGPL-2.1-or-later`n    https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz, built by build-ffmpeg.ps1 in Fernlight's source code`n`n" +
+    "The other libraries in the gstreamer folder, as built by MSYS2 (https://packages.msys2.org).`nTheir source code is at https://repo.msys2.org/mingw/sources/`nThe license texts are in this folder. LGPL-2.1.txt is for every LGPL library without a folder of its own.`n`n"
 [IO.File]::WriteAllText("$stage\licenses\LIBRARIES.txt", $head + ($list -join "`n") + "`n")
 
 $version = ([xml](Get-Content "$PSScriptRoot\app\Fernlight.csproj")).Project.PropertyGroup.Version | Where-Object { $_ }
