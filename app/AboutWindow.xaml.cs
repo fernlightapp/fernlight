@@ -10,16 +10,16 @@ namespace Fernlight;
 
 public partial class AboutWindow : Window
 {
-    // Their buttons stay hidden until these are filled in.
-    const string SupportLink = "", SourceLink = "";
+    // A button stays hidden while its link is empty. The source link comes when the repository is public.
+    const string SupportLink = "https://ko-fi.com/fernlightapp", SourceLink = "";
 
     internal AboutWindow(ResourceDictionary colors)
     {
         InitializeComponent();
         Resources.MergedDictionaries.Add(colors);
         Version.Text = $"Version {Assembly.GetExecutingAssembly().GetName().Version?.ToString(3)}";
-        SupportRow.Visibility = SupportLink != "" || App.Testing ? Visibility.Visible : Visibility.Collapsed;
-        Source.Visibility = SourceLink != "" || App.Testing ? Visibility.Visible : Visibility.Collapsed;
+        SupportRow.Visibility = SupportLink != "" ? Visibility.Visible : Visibility.Collapsed;
+        Source.Visibility = SourceLink != "" ? Visibility.Visible : Visibility.Collapsed;
         MaxHeight = SystemParameters.WorkArea.Height;
         PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) Close(); };
     }

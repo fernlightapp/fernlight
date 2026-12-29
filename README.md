@@ -46,6 +46,10 @@ The builds go to `C:\fernlight-build`. To use another folder, put its path in a 
 
 If Windows Firewall asks, allow Fernlight on private networks. Without that, your iPhone can't find the PC.
 
+## Support it
+
+Fernlight is free. If you like it, you can [support it on Ko-fi](https://ko-fi.com/fernlightapp).
+
 ## How it's made
 
 | Folder | What's in it |
