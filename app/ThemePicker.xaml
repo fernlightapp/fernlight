@@ -14,8 +14,11 @@
         <Border Style="{StaticResource Row}">
             <DockPanel>
                 <CheckBox x:Name="Match" Style="{StaticResource Switch}" DockPanel.Dock="Right" Checked="Match_Changed" Unchecked="Match_Changed"
-                          AutomationProperties.Name="Match Windows light and dark"/>
-                <TextBlock Text="Match Windows light and dark" VerticalAlignment="Center"/>
+                          AutomationProperties.Name="Use Windows theme"/>
+                <StackPanel>
+                    <TextBlock Text="Use Windows theme"/>
+                    <TextBlock Style="{StaticResource Small}" Text="Takes its look and accent color from Windows."/>
+                </StackPanel>
             </DockPanel>
         </Border>
     </StackPanel>

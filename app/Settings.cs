@@ -16,7 +16,7 @@ sealed class Settings
     /// </summary>
     public bool HeldByPhone { get; set; }
     public bool SetupDone { get; set; }
-    /// <summary>The theme's name; empty follows Windows' light or dark setting.</summary>
+    /// <summary>The theme's name; empty uses Windows' own look.</summary>
     public string Theme { get; set; } = "";
     /// <summary>What closing the window does: true keeps Fernlight in the tray, false ends it, null hasn't been chosen.</summary>
     public bool? CloseToTray { get; set; }

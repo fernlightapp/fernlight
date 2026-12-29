@@ -72,7 +72,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         ApplyTheme();
         SourceInitialized += (_, _) => ApplyTheme();
-        SystemEvents.UserPreferenceChanged += (_, e) => { if (e.Category == UserPreferenceCategory.General) Dispatcher.BeginInvoke(ApplyTheme); };
+        SystemEvents.UserPreferenceChanged += (_, e) => { if (e.Category is UserPreferenceCategory.General or UserPreferenceCategory.Color or UserPreferenceCategory.VisualStyle) Dispatcher.BeginInvoke(ApplyTheme); };
         _engine.Received += (e, data) => Dispatcher.BeginInvoke(() => OnEngine(e, data));
         _pinTimeout.Tick += (_, _) => EndPin();
         _askTimeout.Tick += (_, _) => AskSwitch(false);

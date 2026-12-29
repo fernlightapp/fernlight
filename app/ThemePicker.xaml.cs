@@ -37,7 +37,7 @@ public partial class ThemePicker : UserControl
 
     void Theme_Checked(object sender, RoutedEventArgs e) => Choose(((Theme)((FrameworkElement)sender).DataContext).Name);
 
-    void Match_Changed(object sender, RoutedEventArgs e) => Choose(Match.IsChecked == true ? "" : Themes.Find("").Name);
+    void Match_Changed(object sender, RoutedEventArgs e) => Choose(Match.IsChecked == true ? "" : Themes.Nearest().Name);
 
     void Choose(string name)
     {
