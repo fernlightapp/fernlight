@@ -52,6 +52,11 @@ public partial class App : Application
             Shutdown(Network.WriteFirewallRule());
             return;
         }
+        if (e.Args is [QuitArgument])
+        {
+            Shutdown(QuitOther() ? 0 : 1);
+            return;
+        }
         // One per folder, so that a test copy can run next to the real one.
         string id = @"Local\Fernlight-" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(AppContext.BaseDirectory.ToLowerInvariant())))[..16];
         _running = new Mutex(false, id);
@@ -79,6 +84,28 @@ public partial class App : Application
         Listen(_quit, window.Quit);
         if (Testing) SavePictures(Pictures);
         window.Begin(inTray: e.Args.Contains(Fernlight.Startup.TrayArgument));
+    }
+
+    /// <summary>For the installer: ends the Fernlight that runs from this folder.</summary>
+    const string QuitArgument = "--quit";
+
+    static bool QuitOther()
+    {
+        bool gone = true;
+        foreach (var p in System.Diagnostics.Process.GetProcessesByName(System.IO.Path.GetFileNameWithoutExtension(Environment.ProcessPath)))
+        {
+            using (p)
+            {
+                try
+                {
+                    if (p.Id == Environment.ProcessId || !string.Equals(p.MainModule?.FileName, Environment.ProcessPath, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (EventWaitHandle.TryOpenExisting($@"Local\Fernlight-quit-{p.Id}", out var quit)) using (quit) quit.Set();
+                    gone &= p.WaitForExit(60000);  // it may first ask its user to switch the music back
+                }
+                catch (Exception x) when (x is System.ComponentModel.Win32Exception or InvalidOperationException) { }  // it just ended, or belongs to another user
+            }
+        }
+        return gone;
     }
 
     /// <summary>Fernlight is closing: from now on, starting it again waits for that instead of opening this one.</summary>

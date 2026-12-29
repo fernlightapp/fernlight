@@ -24,6 +24,7 @@ UxPlay's AirPlay library              https://github.com/FDH2/UxPlay
 
 ==============================================================================
 Libraries that Fernlight runs with
+(the licenses folder of an installed Fernlight has the full list and texts)
 ==============================================================================
 
 GStreamer and its plugins             https://gstreamer.freedesktop.org

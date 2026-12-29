@@ -50,12 +50,33 @@ sealed class Engine
 
     public Engine() => _callback = OnEvent;
 
+    /// <summary>GStreamer ships next to the app in a release; during development it comes from MSYS2.</summary>
+    static readonly string Bundled = Path.Combine(AppContext.BaseDirectory, "gstreamer");
+
+    /// <summary>Where the settings are kept: in the user's own folder once installed, next to the app during development.</summary>
+    public static string DataFolder()
+    {
+        string beside = Path.Combine(AppContext.BaseDirectory, "data");
+        return Directory.Exists(beside) || !Directory.Exists(Bundled) ? beside
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Fernlight");
+    }
+
+    static void FindGStreamer(string dataDir)
+    {
+        bool bundled = Directory.Exists(Bundled);
+        SetDllDirectory(bundled ? Path.Combine(Bundled, "bin") : @"C:\msys64\ucrt64\bin");
+        if (!bundled) return;
+        // Only our own plugins, whatever other GStreamer this PC has.
+        Environment.SetEnvironmentVariable("GST_PLUGIN_SYSTEM_PATH_1_0", Path.Combine(Bundled, "lib", "gstreamer-1.0"));
+        Environment.SetEnvironmentVariable("GST_PLUGIN_PATH_1_0", "");
+        Environment.SetEnvironmentVariable("GST_REGISTRY_1_0", Path.Combine(dataDir, "gstreamer.bin"));
+        Environment.SetEnvironmentVariable("GST_REGISTRY_FORK", "no");
+    }
+
     /// <summary>Starts receiving. Takes a moment, so call it off the window's thread.</summary>
     public void Start(string name, string dataDir, nint window, int width, int height, int fps, bool allowNew)
     {
-        // GStreamer ships next to the app in a release; during development it comes from MSYS2.
-        string bundled = Path.Combine(AppContext.BaseDirectory, "gstreamer", "bin");
-        SetDllDirectory(Directory.Exists(bundled) ? bundled : @"C:\msys64\ucrt64\bin");
+        FindGStreamer(dataDir);
         Directory.CreateDirectory(dataDir);
         var config = new Config
         {

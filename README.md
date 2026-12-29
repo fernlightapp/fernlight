@@ -44,6 +44,8 @@ You need Windows 11, the [.NET 10 SDK](https://dotnet.microsoft.com/download) an
 
 The builds go to `C:\fernlight-build`. To use another folder, put its path in a file called `build-folder.txt`.
 
+To make an installer, get [Inno Setup 7](https://jrsoftware.org/isinfo.php) and run `build-installer.ps1`. It needs no other downloads on the PC it's used on, and keeps its settings in `%LOCALAPPDATA%\Fernlight`.
+
 If Windows Firewall asks, allow Fernlight on private networks. Without that, your iPhone can't find the PC.
 
 ## Support it
@@ -57,6 +59,7 @@ Fernlight is free. If you like it, you can [support it on Ko-fi](https://ko-fi.c
 | `app` | The windows and settings (C#, WPF) |
 | `engine` | Receives, decodes and records (C++, GStreamer) |
 | `third_party` | The AirPlay library from [UxPlay](https://github.com/FDH2/UxPlay), and Fernlight's changes to it |
+| `installer` | The Windows installer |
 | `tests` | A pretend iPhone for testing |
 | `design` | Mockups and the icon |
 

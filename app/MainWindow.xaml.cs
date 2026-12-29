@@ -16,7 +16,7 @@ namespace Fernlight;
 
 public partial class MainWindow : Window
 {
-    static readonly string DataFolder = Path.Combine(AppContext.BaseDirectory, "data");
+    static readonly string DataFolder = Engine.DataFolder();
 
     [DllImport("kernel32")] static extern uint SetThreadExecutionState(uint flags);
 
