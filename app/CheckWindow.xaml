@@ -1,4 +1,4 @@
-<!-- "My iPhone can't see this PC" -->
+<!-- "Can't connect?" -->
 <Window x:Class="Fernlight.CheckWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"

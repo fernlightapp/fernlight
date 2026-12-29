@@ -7,7 +7,7 @@ using System.Windows.Shapes;
 
 namespace Fernlight;
 
-/// <summary>Finds out why a phone can't see this PC, and offers to fix what it can.</summary>
+/// <summary>Finds out why a phone can't see or reach this PC, and offers to fix what it can.</summary>
 public partial class CheckWindow : Window
 {
     readonly Func<string> _name;

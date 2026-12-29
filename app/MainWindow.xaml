@@ -37,7 +37,7 @@
                     <Button x:Name="ShowSaved" Style="{StaticResource GoButton}" Margin="0,8,10,0" Content="Show in folder" Click="Saved_Click"/>
                     <Button x:Name="GotIt" Style="{StaticResource WordButton}" Margin="0,8,0,0" Content="Got it" Click="GotIt_Click"/>
                     <Button x:Name="DontAllow" Style="{StaticResource WordButton}" Margin="0,8,0,0" Content="Don't allow" Click="DontAllow_Click"/>
-                    <Button x:Name="NotSeen" Style="{StaticResource WordButton}" Margin="0,8,0,0" Content="My iPhone can't see this PC" Click="NotSeen_Click"/>
+                    <Button x:Name="NotSeen" Style="{StaticResource WordButton}" Margin="0,8,0,0" Content="Can't connect?" Click="NotSeen_Click"/>
                 </WrapPanel>
                 <CheckBox x:Name="KeepDevice" Margin="0,18,0,0" Visibility="Collapsed" HorizontalAlignment="Left" Style="{StaticResource Switch}" Checked="KeepDevice_Changed" Unchecked="KeepDevice_Changed"
                           Tag="Remember this device" AutomationProperties.Name="Remember this device"/>
