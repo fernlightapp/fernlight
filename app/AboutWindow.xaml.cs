@@ -10,8 +10,8 @@ namespace Fernlight;
 
 public partial class AboutWindow : Window
 {
-    // A button stays hidden while its link is empty. The source link comes when the repository is public.
-    const string SupportLink = "https://ko-fi.com/fernlightapp", SourceLink = "";
+    // A button stays hidden while its link is empty.
+    const string SupportLink = "https://ko-fi.com/fernlightapp", SourceLink = "https://github.com/fernlightapp/fernlight";
 
     internal AboutWindow(ResourceDictionary colors)
     {
