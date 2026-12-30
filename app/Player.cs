@@ -39,6 +39,8 @@ sealed class Player : INotifyPropertyChanged
     public byte[]? CoverData { get; private set; }
     /// <summary>The cover's right-hand edge, one pixel wide.</summary>
     public ImageSource? Edge { get; private set; }
+    /// <summary>The cover with only a few pixels, which looks soft when it's stretched.</summary>
+    public ImageSource? Backdrop { get; private set; }
     public bool Playing { get; private set; }
     public double Duration => _duration;
     public double Position => Math.Clamp(_position + (_running ? (DateTime.UtcNow - _positionAt).TotalSeconds : 0), 0, _duration);
@@ -61,7 +63,7 @@ sealed class Player : INotifyPropertyChanged
     {
         _staleCover.Stop();
         _coverAt = DateTime.UtcNow;
-        Cover = Edge = null;
+        Cover = Edge = Backdrop = null;
         CoverData = null;
         try
         {
@@ -72,10 +74,11 @@ sealed class Player : INotifyPropertyChanged
                 Edge = new CroppedBitmap(image, new Int32Rect(image.PixelWidth - 1, 0, 1, image.PixelHeight));
                 Cover = image;
                 CoverData = data;
+                Backdrop = new TransformedBitmap(image, new ScaleTransform(Math.Min(1, 12.0 / image.PixelWidth), Math.Min(1, 12.0 / image.PixelHeight)));
             }
         }
         catch (Exception e) when (e is NotSupportedException or FileFormatException or ArgumentException) { }  // damaged picture
-        Changed(nameof(Cover), nameof(Edge));
+        Changed(nameof(Backdrop), nameof(Edge), nameof(Cover));
     }
 
     public void SetProgress(double position, double duration)

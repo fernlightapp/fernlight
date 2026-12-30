@@ -15,11 +15,17 @@
             <RowDefinition x:Name="PanelRow" Height="0"/>
         </Grid.RowDefinitions>
 
+        <!-- Fills what the cover leaves free in windows of an awkward shape. -->
+        <Grid Grid.ColumnSpan="2" Grid.RowSpan="2" ClipToBounds="True">
+            <Image Source="{Binding Backdrop}" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <Rectangle Fill="#73000000"/>
+        </Grid>
+
         <Grid x:Name="CoverArea" Background="{DynamicResource Bg}" ClipToBounds="True">
             <Viewbox x:Name="NoCover" MaxWidth="160" MaxHeight="160" Margin="24">
                 <Path Stretch="Uniform" Fill="{DynamicResource Accent}" Data="M9 4l11-2v14a3 3 0 1 1-2-2.8V6.4L11 7.7V18a3 3 0 1 1-2-2.8z"/>
             </Viewbox>
-            <Image x:Name="Cover" Source="{Binding Cover}" Stretch="UniformToFill" HorizontalAlignment="Right" VerticalAlignment="Center"
+            <Image x:Name="Cover" Source="{Binding Cover, NotifyOnTargetUpdated=True}" TargetUpdated="Cover_Changed" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center"
                    RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Album cover"/>
         </Grid>
 
@@ -30,9 +36,9 @@
 
             <StackPanel x:Name="Words" VerticalAlignment="Center" Margin="18,0,18,24">
                 <TextBlock x:Name="Track" Text="{Binding Title}" FontFamily="{StaticResource Display}" FontSize="32" FontWeight="SemiBold"
-                           LineHeight="36" MaxHeight="108" TextAlignment="Center" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                           LineHeight="36" LineStackingStrategy="BlockLineHeight" MaxHeight="108" TextAlignment="Center" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
                            IsHitTestVisible="False"/>
-                <TextBlock x:Name="Artist" Text="{Binding Artist}" FontSize="17" LineHeight="22" MaxHeight="44" Margin="0,8,0,0"
+                <TextBlock x:Name="Artist" Text="{Binding Artist}" FontSize="17" LineHeight="22" LineStackingStrategy="BlockLineHeight" MaxHeight="44" Margin="0,8,0,0"
                            TextAlignment="Center" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
             </StackPanel>
 

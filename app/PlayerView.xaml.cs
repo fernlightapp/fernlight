@@ -16,12 +16,9 @@ public partial class PlayerView : UserControl
         InitializeComponent();
         SizeChanged += (_, _) => Arrange();
         IsVisibleChanged += (_, _) => SoundPopup.IsOpen = false;
-        // The panel's colors must line up with the cover, which is cropped top and bottom.
-        Cover.SizeChanged += (_, _) => Edge.Height = Stacked || Cover.ActualHeight == 0 ? double.NaN : Cover.ActualHeight;
     }
 
     Player? Player => DataContext as Player;
-    bool Stacked => !_compact && ActualWidth < 640;
 
     /// <summary>The user wants the other view: mini from full, or full from mini.</summary>
     public event Action? SwitchRequested;
@@ -45,19 +42,41 @@ public partial class PlayerView : UserControl
         else ArrangeFull();
     }
 
+    // Covers can have another shape than the last one.
+    void Cover_Changed(object? sender, System.Windows.Data.DataTransferEventArgs e) => Arrange();
+
     void ArrangeFull()
     {
-        bool stacked = Stacked;
+        if (ActualWidth == 0 || ActualHeight == 0) return;
+        // The whole cover always shows. The panel goes beside or below it, wherever that leaves the cover bigger.
+        double shape = Cover.Source is { Width: > 0, Height: > 0 } picture ? picture.Width / picture.Height : 1;
+        double beside = Math.Max(0, Math.Min(ActualHeight, (ActualWidth - 240) / shape));
+        double above = Math.Max(0, Math.Min(ActualHeight - 220, ActualWidth / shape));
+        bool stacked = above > beside;
+        Cover.Height = Math.Round(Math.Max(above, beside));
+        Cover.Width = Math.Round(Math.Max(above, beside) * shape);
+        CoverColumn.Width = stacked ? new GridLength(1, GridUnitType.Star) : new GridLength(Cover.Width);
+        CoverRow.Height = stacked ? new GridLength(Cover.Height) : new GridLength(1, GridUnitType.Star);
+        // The panel's colors line up with the cover beside it.
+        Edge.Height = stacked ? double.NaN : Cover.Height;
+        if (Cover.Source != null) CoverArea.Background = Panel.Background = null;
+        else
+        {
+            CoverArea.SetResourceReference(BackgroundProperty, "Bg");
+            Panel.SetResourceReference(BackgroundProperty, "Accent");
+        }
         Grid.SetColumn(Panel, stacked ? 0 : 1);
         Grid.SetRow(Panel, stacked ? 1 : 0);
         PanelColumn.Width = new GridLength(stacked ? 0 : 1, GridUnitType.Star);
-        // Below the cover, the panel takes what a square cover leaves, and always enough for its buttons.
-        PanelRow.Height = new GridLength(stacked ? Math.Max(220, ActualHeight - ActualWidth) : 0);
-        Track.FontSize = stacked ? 26 : 32;
-        Track.LineHeight = stacked ? 30 : 36;
-        Track.MaxHeight = Track.LineHeight * (stacked ? 2 : 3);
+        PanelRow.Height = new GridLength(stacked ? 1 : 0, GridUnitType.Star);
+        bool small = stacked || ActualHeight < 360;
+        Track.FontSize = small ? 26 : 32;
+        Track.LineHeight = small ? 30 : 36;
+        Track.MaxHeight = Track.LineHeight * (small ? 2 : 3);
         // The buttons sit under the words: the words keep that much room below them.
-        Words.Margin = new Thickness(18, 0, 18, 72 + 36);  // buttons with their gap, then the time
+        // Below: the buttons with their gap, then the time. In low panels, the sides keep clear of the settings button.
+        double side = small ? 48 : 18;
+        Words.Margin = new Thickness(side, 0, side, 72 + 36);
         Words.SizeChanged -= PlaceKeys;
         Words.SizeChanged += PlaceKeys;
         PlaceKeys(null, null);

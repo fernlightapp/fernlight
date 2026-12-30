@@ -19,4 +19,4 @@ Fernlight is free. If you like it, you can [support it on Ko-fi](https://ko-fi.c
 
 The source code of this version is below. Fernlight isn't made, approved or supported by Apple.
 
-SHA-256 of the installer: `4960308B565C60583419C4A189DE3B5A79949D169F1552066D45694F16896E32`
+SHA-256 of the installer: `1AFB0E2AC5544AA7B5A4AFF0DF444CF139FB420243CA3411D621F65F0CE68E25`
