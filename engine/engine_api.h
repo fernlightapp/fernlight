@@ -38,6 +38,9 @@ FERNLIGHT_API const char *fernlight_last_error(void);
 
 FERNLIGHT_API uint64_t fernlight_video_frames(fernlight_receiver *r);  // shown since the picture started; 0 without one
 
+// A small buffer for the picture and the sound: hides short hiccups, for a little more delay. Works while playing too.
+FERNLIGHT_API void fernlight_set_smooth(fernlight_receiver *r, int32_t smooth);
+
 // ---- recording ----
 // Records the picture with its sound to "<base>.mp4" until `base` is NULL or mirroring stops. While the phone is being turned this
 // uses more files; they're joined afterwards. Events: "recording" with on (and error), "joining", and "recorded" with the path

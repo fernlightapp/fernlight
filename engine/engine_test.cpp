@@ -17,7 +17,7 @@ static int failures = 0;
 static void on_event(void *, const char *json, const uint8_t *, int32_t) {
     std::lock_guard g(lock);
     static const DWORD began = GetTickCount();
-    if (strstr(json, "record")) printf("      %5lu ms  %s\n", (unsigned long)(GetTickCount() - began), json);
+    if (strstr(json, "record") || strstr(json, "test_done")) printf("      %5lu ms  %s\n", (unsigned long)(GetTickCount() - began), json);
     events.push_back(json);
 }
 static bool saw(const char *text) {
@@ -188,6 +188,7 @@ static int test_access(const char *folder) {
 static int test_record(const char *folder) {
     fernlight_config c{"Fernlight recording test", folder, 1920, 1080, 60, 1};
     fernlight_receiver *r = fernlight_create(&c, on_event, nullptr);
+    if (r && getenv("FERNLIGHT_TEST_SMOOTH")) fernlight_set_smooth(r, 1);
     if (!r || fernlight_start(r)) { puts(fernlight_last_error()); return 1; }
     std::string base = std::string(folder) + "\\clip", shot = std::string(folder) + "\\shot.png";
     fernlight_record(r, base.c_str());
@@ -220,6 +221,7 @@ static int test_record(const char *folder) {
 
     base = std::string(folder) + "\\closed";
     r = fernlight_create(&c, on_event, nullptr);
+    if (r && getenv("FERNLIGHT_TEST_SMOOTH")) fernlight_set_smooth(r, 1);
     if (!r || fernlight_start(r)) { puts(fernlight_last_error()); return 1; }
     fernlight_test_video(r, 1170, 2532, 20);
     fernlight_record(r, base.c_str());
@@ -268,6 +270,7 @@ static int test_clean(const char *folder) {
     if (!r || fernlight_start(r)) { puts(fernlight_last_error()); return 1; }
     fernlight_set_window(r, windows[0]);
     fernlight_set_clean_window(r, windows[1]);
+    if (getenv("FERNLIGHT_TEST_SMOOTH")) fernlight_set_smooth(r, 1);
     Sleep(600);
     check(fernlight_clean_frames(r) == 0, "draws nothing without a phone");
     fernlight_test_video(r, 1170, 2532, 90);
@@ -296,11 +299,25 @@ static int test_clean(const char *folder) {
     return failures != 0;
 }
 
+// Plays a tone that nobody can hear, for measuring the gaps from outside: engine_test <folder> --gaps
+static int test_gaps(const char *folder) {
+    fernlight_config c{"Fernlight sound test", folder, 1920, 1080, 60, 1};
+    fernlight_receiver *r = fernlight_create(&c, on_event, nullptr);
+    if (!r) { puts(fernlight_last_error()); return 1; }
+    if (getenv("FERNLIGHT_TEST_SMOOTH")) fernlight_set_smooth(r, 1);
+    fernlight_set_volume(r, 0.002);
+    fernlight_test_music(r, 2);
+    fernlight_destroy(r);
+    check(!saw("\"event\":\"error\""), "no media errors");
+    return failures != 0;
+}
+
 int main(int argc, char **argv) {
     if (argc < 2) return 2;
     WSADATA w;
     WSAStartup(MAKEWORD(2, 2), &w);
     if (argc > 2 && !strcmp(argv[2], "--clean")) return test_clean(argv[1]);
+    if (argc > 2 && !strcmp(argv[2], "--gaps")) return test_gaps(argv[1]);
     if (argc > 2) return !strcmp(argv[2], "--record") ? test_record(argv[1]) : test_access(argv[1]);
     fernlight_config c{"Fernlight self-test", argv[1], 1920, 1080, 60, 1};
     fernlight_receiver *r = fernlight_create(&c, on_event, nullptr);

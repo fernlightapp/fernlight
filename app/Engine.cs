@@ -23,6 +23,7 @@ sealed class Engine
     [DllImport("engine")] static extern void fernlight_set_window(nint r, nint hwnd);
     [DllImport("engine")] static extern void fernlight_set_clean_window(nint r, nint hwnd);
     [DllImport("engine")] static extern ulong fernlight_clean_frames(nint r);
+    [DllImport("engine")] static extern void fernlight_set_smooth(nint r, int smooth);
     [DllImport("engine")] static extern void fernlight_disconnect(nint r);
     [DllImport("engine")] static extern void fernlight_destroy(nint r);
     [DllImport("engine")] static extern nint fernlight_last_error();
@@ -74,7 +75,7 @@ sealed class Engine
     }
 
     /// <summary>Starts receiving. Takes a moment, so call it off the window's thread.</summary>
-    public void Start(string name, string dataDir, nint window, int width, int height, int fps, bool allowNew)
+    public void Start(string name, string dataDir, nint window, int width, int height, int fps, bool allowNew, bool smooth)
     {
         FindGStreamer(dataDir);
         Directory.CreateDirectory(dataDir);
@@ -90,6 +91,7 @@ sealed class Engine
             fernlight_set_window(_handle, window);
             lock (_cleanGate) fernlight_set_clean_window(_handle, _clean);
             fernlight_allow_new(_handle, allowNew ? 1 : 0);
+            fernlight_set_smooth(_handle, smooth ? 1 : 0);
             if (fernlight_start(_handle) == 0) return;
             string error = LastError();
             Stop();
@@ -127,6 +129,9 @@ sealed class Engine
     {
         lock (_gate) return _handle == 0 ? "nothing is connected" : fernlight_screenshot(_handle, path) == 0 ? null : LastError();
     }
+
+    /// <summary>Whether a small buffer hides short hiccups. Can take a moment while something plays.</summary>
+    public void SetSmooth(bool smooth) { lock (_gate) if (_handle != 0) fernlight_set_smooth(_handle, smooth ? 1 : 0); }
 
     /// <summary>Whether unknown devices get a PIN.</summary>
     public void AllowNew(bool allow) { lock (_gate) if (_handle != 0) fernlight_allow_new(_handle, allow ? 1 : 0); }

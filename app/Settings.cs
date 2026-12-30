@@ -47,6 +47,8 @@ sealed class Settings
     public bool MusicShortcuts { get; set; }
     /// <summary>Show each new song at the top right, also when it starts by itself.</summary>
     public bool ShowNewSongs { get; set; }
+    /// <summary>A small buffer: hides short hiccups, for a little more delay.</summary>
+    public bool Smooth { get; set; }
     /// <summary>The shortcuts with other keys than the original ones; empty means none.</summary>
     public Dictionary<string, string> Shortcuts { get; set; } = [];
     /// <summary>What the phone calls this PC.</summary>

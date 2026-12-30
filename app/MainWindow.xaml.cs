@@ -200,12 +200,12 @@ public partial class MainWindow : Window
     {
         nint video = Video.Handle;
         var (name, width, height, fps, _) = _announced = Wanted;
-        bool allowNew = _settings.AllowNew;
+        bool allowNew = _settings.AllowNew, smooth = _settings.Smooth;
         Guide.Receiver = name;
         var start = Task.Run(() =>
         {
             _engine.Stop();
-            _engine.Start(name, DataFolder, video, width, height, fps, allowNew);
+            _engine.Start(name, DataFolder, video, width, height, fps, allowNew, smooth);
             _sound.Apply();
         });
         _starting = start.ContinueWith(_ => { }, TaskScheduler.Default);  // closing waits for this, failed or not

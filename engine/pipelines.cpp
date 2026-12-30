@@ -46,8 +46,9 @@ bool Pipeline::play(std::string &error) {
     return false;
 }
 
-void Pipeline::push(const uint8_t *data, int size, GstClockTime pts) {
+void Pipeline::push(const uint8_t *data, int size, GstClockTime pts, bool interrupted) {
     GstBuffer *b = gst_buffer_new_memdup(data, size);
+    if (interrupted) GST_BUFFER_FLAG_SET(b, GST_BUFFER_FLAG_DISCONT);
     GST_BUFFER_PTS(b) = pts;
     gst_app_src_push_buffer(GST_APP_SRC(source_), b);
 }
@@ -132,12 +133,10 @@ GstContext *VideoPipeline::device() const {
     return context;
 }
 
-uint64_t VideoPipeline::push_frame(const uint8_t *data, int size, uint64_t time) {
-    if (!pipeline_) return 0;
+void VideoPipeline::push_frame(const uint8_t *data, int size, uint64_t time) {
+    if (!pipeline_) return;
     GstClockTime base = base_time();
-    if (time < base) return base - time;
-    push(data, size, time - base);
-    return 0;
+    push(data, size, time > base ? time - base : 0);
 }
 
 static uint64_t sink_rendered(GstElement *pipeline) {
@@ -154,6 +153,12 @@ static uint64_t sink_rendered(GstElement *pipeline) {
 }
 
 uint64_t VideoPipeline::rendered() const { return pipeline_ ? sink_rendered(pipeline_) : 0; }
+
+std::string VideoPipeline::timing() const {
+    if (!pipeline_) return "";
+    GstClockTime used = gst_pipeline_get_configured_latency(GST_PIPELINE(pipeline_));
+    return ",\"latency_ms\":" + std::to_string(GST_CLOCK_TIME_IS_VALID(used) ? (long long)(used / 1000000) : -1);
+}
 
 bool SecondView::start(GstSample *now, GstContext *device, GstClock *clock, GstClockTime base, void *hwnd, std::string &error) {
     stop();
@@ -230,10 +235,12 @@ bool AudioPipeline::start(GstClock *clock, int type, double volume, std::string 
         return false;
     }
     bool music = type == 2;
-    // Mirroring audio is timed against the picture. Music plays as it arrives.
+    // Mirroring audio is timed against the picture. Music plays as it arrives, or with a buffer, one packet after the other.
+    clock_ = clock;
+    samples_ = 0;
     if (!launch(std::string("appsrc name=source ! queue ! ") + (music ? "avdec_alac" : "avdec_aac") +
                     " ! audioconvert ! capsfilter name=plain caps=audio/x-raw,format=F32LE,layout=interleaved,rate=44100,channels=2 ! audioresample quality=10 ! volume name=volume ! wasapi2sink name=sink sync=" +
-                    (music ? "false" : "true"),
+                    (music && !buffer ? "false" : "true"),
                 music ? kAlac : type == 4 ? kAacLc : kAacEld, clock, error))
         return false;
     type_ = type;
@@ -278,8 +285,19 @@ void AudioPipeline::push_frame(const uint8_t *data, int size, uint64_t time) {
     int syntax = data[0] >> 5;
     bool ok = type_ == 2 ? data[0] == 0x20 : type_ == 4 ? data[0] == 0xff : syntax == 4 || syntax <= 1;
     if (!ok) return;
-    if (type_ == 2) return push(data, size, GST_CLOCK_TIME_NONE);
     GstClockTime base = base_time();
+    if (type_ == 2) {
+        if (!buffer) return push(data, size, GST_CLOCK_TIME_NONE);
+        GstClockTime now = gst_clock_get_time(clock_), due = first_ + samples_ * GST_SECOND / 44100;
+        now = now > base ? now - base : 0;
+        if (!samples_ || due < now) {  // the start, or the buffer ran out: fill it again
+            if (samples_) ran_out_++;
+            due = first_ = now + buffer;
+            samples_ = 0;
+        }
+        samples_ += 352;  // in every packet
+        return push(data, size, due, samples_ == 352);
+    }
     if (time >= base) push(data, size, time - base);
 }
 

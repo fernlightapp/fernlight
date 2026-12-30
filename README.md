@@ -14,6 +14,7 @@ Free and open source, without ads or tracking.
 
 - **Screen mirroring** with sound, up to 60 pictures per second. The window follows when you turn your phone.
 - **Music** with cover art, a mini player, your own choice of speaker, and working media keys.
+- **Weak Wi-Fi?** A small buffer can hide short hiccups. It's a switch, because it adds a short delay.
 - **Recording** to MP4, and screenshots.
 - **In games:** record, take a screenshot or change the song without leaving your game. A small card shows the song for a moment.
 - **OBS:** an extra window that shows only your phone's picture.

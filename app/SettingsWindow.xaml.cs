@@ -10,6 +10,7 @@ public partial class SettingsWindow : Window
 {
     readonly Settings _settings;
     readonly Engine _engine;
+    System.Threading.Tasks.Task _smoothing = System.Threading.Tasks.Task.CompletedTask;
     bool _refreshing;  // showing the settings, not changing them
 
     /// <param name="colors">The main window's theme colors, which change with the theme.</param>
@@ -48,6 +49,7 @@ public partial class SettingsWindow : Window
         Clean.IsChecked = _settings.Clean;
         News.IsChecked = _settings.CheckUpdates;
         NewSongs.IsChecked = _settings.ShowNewSongs;
+        Smooth.IsChecked = _settings.Smooth;
         _refreshing = false;
     }
 
@@ -91,6 +93,14 @@ public partial class SettingsWindow : Window
         _settings.Clean = Clean.IsChecked == true;
         _settings.Save();
         CleanChanged?.Invoke();
+    }
+
+    void Smooth_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_refreshing) return;
+        bool smooth = _settings.Smooth = Smooth.IsChecked == true;
+        _settings.Save();
+        _smoothing = _smoothing.ContinueWith(_ => _engine.SetSmooth(smooth), System.Threading.Tasks.TaskScheduler.Default);  // in the order of the clicks
     }
 
     void NewSongs_Changed(object sender, RoutedEventArgs e)

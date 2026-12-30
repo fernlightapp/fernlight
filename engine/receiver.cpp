@@ -63,9 +63,12 @@ struct fernlight_receiver {
     void *hwnd = nullptr;
     VideoPipeline video;
     AudioPipeline audio;
-    uint64_t clock_offset = 0;
+    uint64_t clock_offset = 0;  // from the phone's clock to ours
+    uint64_t delay = 0;         // the picture and its sound wait this long (ns), so that short hiccups don't show
+    uint64_t pictures = 0, picture_age = 0;  // only for the log
     double volume_db = 0, volume = 1, own_volume = 1;  // the phone's, and the one set on this PC
     double gain() const { return volume * own_volume; }
+    uint64_t video_shown() { std::lock_guard g(lock); return video.rendered(); }
 
     // iPhones ask for the volume when they connect and move their own slider to it, so it's kept between runs.
     double saved_db = 0;
@@ -136,6 +139,7 @@ struct fernlight_receiver {
     void emit_playing(bool on) { emit(on ? "{\"event\":\"playback\",\"playing\":true}" : "{\"event\":\"playback\",\"playing\":false}"); }
     void open_video();
     void push_video(const uint8_t *data, int size, uint64_t remote, uint64_t local);
+    void set_clock(uint64_t remote, uint64_t local);
 };
 
 static fernlight_receiver *self(void *cls) { return static_cast<fernlight_receiver *>(cls); }
@@ -239,7 +243,7 @@ static void on_conn_destroy(void *cls) {
             r->video.stop();
             r->audio.stop();
             r->save_volume();
-            r->clock_offset = 0;
+            r->clock_offset = r->pictures = r->picture_age = 0;
             r->guests.clear();
             r->active_id.clear();
             r->heard_feedback = r->close_when_idle = r->music = r->playing = false;
@@ -286,12 +290,19 @@ void fernlight_receiver::open_video() {
 
 void fernlight_receiver::push_video(const uint8_t *data, int size, uint64_t remote, uint64_t local) {
     std::lock_guard g(lock);
+    set_clock(remote, local);
+    video.push_frame(data, size, remote + clock_offset + delay);
+    picture_age += get_local_time() - (remote + clock_offset);
+    if (++pictures == 300) write_log(("pictures arrive after " + std::to_string((int64_t)picture_age / 300 / 1000000) + " ms").c_str());
+}
+
+// Call with the lock held. The first estimate can be a guess, and the two clocks never run equally fast: big mistakes are
+// corrected at once, small ones too slowly to notice.
+void fernlight_receiver::set_clock(uint64_t remote, uint64_t local) {
     if (!clock_offset) clock_offset = (local ? local : get_local_time()) - remote;
-    // A frame from just before the pipeline started: shift the clock instead of losing the key frame.
-    if (uint64_t early = video.push_frame(data, size, remote + clock_offset)) {
-        clock_offset += early;
-        video.push_frame(data, size, remote + clock_offset);
-    }
+    if (!local) return;
+    auto wrong = (int64_t)(local - remote - clock_offset);
+    clock_offset += std::abs(wrong) > 100000000 ? wrong : std::clamp<int64_t>(wrong, -50000, 50000);
 }
 
 static int on_video_format(void *cls, video_codec_t codec, unsigned short, unsigned short, unsigned short,
@@ -343,8 +354,8 @@ static void on_audio(void *cls, raop_ntp_t *, audio_decode_struct *d) {
     bool started = false;
     {
         std::lock_guard g(r->lock);
-        if (!r->clock_offset) r->clock_offset = (d->ntp_time_local ? d->ntp_time_local : get_local_time()) - d->ntp_time_remote;
-        r->audio.push_frame(d->data, d->data_len, d->ntp_time_remote + r->clock_offset);
+        r->set_clock(d->ntp_time_remote, d->ntp_time_local);
+        r->audio.push_frame(d->data, d->data_len, d->ntp_time_remote + r->clock_offset + r->delay);
         r->last_audio = Clock::now();
         // Stragglers right after a pause don't mean the music is playing again.
         if (r->music && !r->playing && r->last_audio - r->flushed_at > 300ms) r->playing = started = true;
@@ -835,6 +846,19 @@ void fernlight_set_volume(fernlight_receiver *r, double volume) {
     r->audio.set_volume(r->gain());
 }
 
+void fernlight_set_smooth(fernlight_receiver *r, int32_t smooth) {
+    std::string error;
+    {
+        std::lock_guard g(r->lock);
+        uint64_t delay = smooth ? 250000000 : 0;
+        if (r->delay == delay) return;
+        r->delay = delay;
+        r->audio.buffer = smooth ? 500000000 : 0;
+        if (r->audio.running()) r->audio.start(r->clock, r->audio.type(), r->gain(), error);
+    }
+    if (!error.empty()) r->emit("{\"event\":\"error\",\"message\":" + quote(error.c_str()) + "}");
+}
+
 void fernlight_set_output(fernlight_receiver *r, const char *device_id) {
     std::string error;
     {
@@ -895,11 +919,44 @@ int32_t fernlight_test_video(fernlight_receiver *r, int32_t width, int32_t heigh
     gst_element_set_state(p, GST_STATE_PLAYING);
     r->open_video();
     int pushed = 0;
+    bool fresh = !r->video_shown();
+    uint64_t began = 0;
+    const char *stall = getenv("FERNLIGHT_TEST_HICCUP");
+    int hiccup = stall ? atoi(stall) : 0;
+    // How old each picture is when it's shown.
+    std::mutex taken_lock;
+    std::vector<uint64_t> taken;
+    std::atomic<bool> done{false};
+    std::string ages;
+    std::thread watch([&] {
+        uint64_t before = r->video_shown(), seen = 0, total = 0, count = 0, longest = 0, last = 0;
+        while (!done) {
+            std::this_thread::sleep_for(2ms);
+            uint64_t shown = r->video_shown(), now = get_local_time();
+            shown = shown > before ? shown - before : 0;
+            if (shown == seen) continue;
+            std::lock_guard g(taken_lock);
+            if (shown > taken.size()) continue;
+            if (seen > 20) {  // after the start
+                total += now - taken[shown - 1];
+                count++;
+                longest = std::max(longest, now - last);
+            }
+            seen = shown;
+            last = now;
+        }
+        ages = ",\"age_ms\":" + std::to_string(count ? (long long)(total / count / 1000000) : -1LL) + ",\"counted\":" + std::to_string(count) + ",\"longest_gap_ms\":" + std::to_string(longest / 1000000);
+    });
     while (GstSample *s = gst_app_sink_pull_sample(GST_APP_SINK(out))) {
         GstMapInfo m;
         GstBuffer *b = gst_sample_get_buffer(s);
         gst_buffer_map(b, &m, GST_MAP_READ);
-        uint64_t now = get_local_time();
+        // A phone's picture is already 80 ms old when it gets here, and the very first one even older.
+        const uint64_t frame = 1000000000 / 30;
+        if (!pushed) began = get_local_time();
+        uint64_t now = std::min<uint64_t>(began + pushed * frame, get_local_time()) - (pushed || !fresh ? 80000000 : 1000000000);
+        if (hiccup && pushed % 45 == 44) std::this_thread::sleep_for(std::chrono::milliseconds(hiccup));  // the Wi-Fi stalls, then catches up
+        { std::lock_guard g(taken_lock); taken.push_back(now); }
         r->push_video(m.data, (int)m.size, now, now);
         gst_buffer_unmap(b, &m);
         gst_sample_unref(s);
@@ -908,10 +965,12 @@ int32_t fernlight_test_video(fernlight_receiver *r, int32_t width, int32_t heigh
     gst_element_set_state(p, GST_STATE_NULL);
     gst_object_unref(out);
     gst_object_unref(p);
-    std::this_thread::sleep_for(200ms);
+    std::this_thread::sleep_for(300ms);
+    done = true;
+    watch.join();
     std::lock_guard g(r->lock);
     r->emit("{\"event\":\"test_done\",\"sent\":" + std::to_string(pushed) +
-            ",\"shown_total\":" + std::to_string(r->video.rendered()) + "}");
+            ",\"shown_total\":" + std::to_string(r->video.rendered()) + ages + r->video.timing() + "}");
     if (pushed == frames) return 0;
     last_error = "the test encoder stopped early";
     return -1;
@@ -945,6 +1004,31 @@ int32_t fernlight_test_music(fernlight_receiver *r, int32_t tone) {
             std::this_thread::sleep_for(8ms);
         }
     };
+    if (tone == 2) {  // 8 seconds at exactly the right speed, in which the Wi-Fi stalls twice and then catches up
+        unsigned char type = 2;
+        unsigned short samples = 352;
+        bool screen = false, media = true;
+        uint64_t format = 0x40000;
+        on_audio_format(r, &type, &samples, &screen, &media, &format);
+        const char *stall = getenv("FERNLIGHT_TEST_HICCUP");
+        auto began = Clock::now(), held = began;
+        for (int i = 0; i < 1000; i++) {
+            if (i == 375 || i == 700) held = Clock::now() + std::chrono::milliseconds(stall ? atoi(stall) : 0);
+            std::this_thread::sleep_until(std::max(held, began + i * std::chrono::microseconds(7982)));
+            fill();
+            audio_decode_struct d{};
+            d.data = packet.data();
+            d.data_len = (int)packet.size();
+            d.ntp_time_local = d.ntp_time_remote = get_local_time();
+            on_audio(r, nullptr, &d);
+        }
+        std::this_thread::sleep_for(700ms);
+        int ran_out;
+        { std::lock_guard g(r->lock); ran_out = r->audio.ran_out(); }
+        r->emit("{\"event\":\"test_done\",\"ran_out\":" + std::to_string(ran_out) + "}");
+        on_audio_stopped(r);
+        return 0;
+    }
     unsigned char type = 2;
     unsigned short samples = 352;
     bool screen = false, media = true;

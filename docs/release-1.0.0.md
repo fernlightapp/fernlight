@@ -5,6 +5,7 @@ The first public version of Fernlight. It shows your iPhone's or iPad's screen o
 **What's in it**
 - Screen mirroring with sound, up to 60 pictures per second
 - Music with cover art, a mini player and working media keys
+- An optional buffer that hides short Wi-Fi hiccups
 - Recording to MP4, and screenshots
 - An extra window for OBS
 - A PIN for new devices
@@ -19,4 +20,4 @@ Fernlight is free. If you like it, you can [support it on Ko-fi](https://ko-fi.c
 
 The source code of this version is below. Fernlight isn't made, approved or supported by Apple.
 
-SHA-256 of the installer: `1AFB0E2AC5544AA7B5A4AFF0DF444CF139FB420243CA3411D621F65F0CE68E25`
+SHA-256 of the installer: `C487D927F39E9C0F8727D32E5A366CD867E8D742C62D3403F9EAFBA086726234`
